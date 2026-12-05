@@ -19,7 +19,7 @@
  *
  * Page scripts can hook in with these events (cancel with event.preventDefault() to replace the default):
  *     bi:search      detail.query  - header search was submitted (default: open the Products page)
- *     bi:cart-click                - cart icon was clicked (default: open the checkout page)
+ *     bi:cart-click                - cart icon was clicked (default: open the cart page)
  * and with the global BenIbeShell (toast, openModal, closeModal, setCartCount, isLoggedIn, url, SHOP).
  */
 (() => {
@@ -153,6 +153,8 @@
   <p class="bi-container bi-footer__copy">&copy; ${new Date().getFullYear()} ${SHOP.name}</p>
 </footer>`;
 
+  const GOOGLE_ICON = '<svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4.1 7.1-10.1 7.1-17.5z"/><path fill="#FBBC05" d="M10.5 28.7A14.5 14.5 0 0 1 9.5 24c0-1.6.3-3.2.8-4.7l-7.9-6.1A24 24 0 0 0 0 24c0 3.9.9 7.5 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.9 2.3-8.4 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>';
+
   const AVATAR = '<svg viewBox="0 0 80 80" width="80" height="80" aria-hidden="true"><circle cx="40" cy="40" r="40" fill="#d9dde6"/><circle cx="40" cy="31" r="12" fill="#6b7280"/><path d="M16 68c3-14 13-20 24-20s21 6 24 20a40 40 0 0 1-48 0z" fill="#6b7280"/></svg>';
 
   function sidebarHTML(variant, active) {
@@ -182,6 +184,8 @@
       <input id="login-password" type="password" autocomplete="current-password" minlength="6" required>
       <small class="err" id="login-password-e"></small>
       <button type="submit" class="bi-btn">Log in</button>
+      <p class="bi-or"><span>or</span></p>
+      <button type="button" class="bi-google" data-google>${GOOGLE_ICON}Continue with Google</button>
       <p class="note">New here? <a href="${url('html/register.html')}">Create an account</a> &middot; <a href="${url('html/reset-password.html')}">Forgot password?</a></p>
       <p class="note">Demo only &ndash; real authentication needs a backend.</p>
     </form>
@@ -288,7 +292,7 @@
 
     $('#bi-cart').addEventListener('click', () => {
       const handled = !document.dispatchEvent(new CustomEvent('bi:cart-click', { cancelable: true }));
-      if (!handled) location.href = url('html/order.html');
+      if (!handled) location.href = url('html/cart.html');
     });
   }
 
@@ -299,6 +303,9 @@
     badge.textContent = count;
     if (pop) { badge.classList.remove('is-pop'); void badge.offsetWidth; badge.classList.add('is-pop'); }
   }
+
+  /* Show the saved cart's item count on every page (the cart itself is kept by the page scripts, key benibe-cart) */
+  try { setCartCount((JSON.parse(localStorage.getItem('benibe-cart')) || []).reduce((s, i) => s + (i.qty || 1), 0)); } catch (e) { /* storage blocked or empty */ }
 
   /* ========== Demo account session (frontend only: a flag kept for this browser tab) ========== */
 
@@ -336,6 +343,22 @@
     });
     if (location.hash === '#login') openModal('login-modal'); // used by "Already Registered?" links
   }
+
+  /* Continue with Google (the logic lives in scripts/google-auth.js, loaded the first time it is needed) */
+  const googleBtn = $('[data-google]');
+  if (googleBtn) googleBtn.addEventListener('click', () => {
+    const run = () => window.BenIbeGoogle.signIn().then(user => {
+      closeModal($('#login-modal'));
+      toast(user.demo ? 'Demo Google sign-in – add a client ID in scripts/google-auth.js' : 'Signed in as ' + user.email);
+      setTimeout(() => { location.href = url('html/profile.html'); }, 900);
+    }).catch(err => toast(err.message === 'cancelled' ? 'Google sign-in was cancelled.' : 'Google sign-in failed. Please try again.'));
+    if (window.BenIbeGoogle) { run(); return; }
+    const s = document.createElement('script');
+    s.src = url('scripts/google-auth.js');
+    s.onload = run;
+    s.onerror = () => toast('Could not load Google sign-in.');
+    document.head.appendChild(s);
+  });
 
   /* ========== Public API ========== */
 

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your Cart – Ben Ibe Flowers</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/base.css">
+<link rel="stylesheet" href="../css/components.css">
+<link rel="stylesheet" href="../css/chat.css">
+<link rel="stylesheet" href="../css/shop/site.css">
+<link rel="stylesheet" href="../css/shop/checkout.css">
+<link rel="stylesheet" href="../css/shop/cart.css">
+</head>
+<body>
+<div data-bi="navbar" data-active=""></div>
+
+<main id="top" class="od-wrap">
+  <div class="od">
+    <section class="od-left" aria-label="Items in your cart">
+      <h2 class="sec">Your Cart <small id="cartCount"></small></h2>
+      <div id="cartList"></div>
+      <div class="cart-actions">
+        <a class="obtn alt" href="products.html">Continue Shopping</a>
+        <button type="button" class="obtn alt" id="clearCart" hidden>Clear Cart</button>
+      </div>
+    </section>
+
+    <aside class="osum" aria-label="Cart summary">
+      <h2 class="sec">Cart Summary</h2>
+      <dl class="tot">
+        <div><dt>Items</dt><dd id="sumItems">0</dd></div>
+        <div><dt>Subtotal</dt><dd id="sumSub">₱0.00</dd></div>
+      </dl>
+      <p class="cart-note">Delivery fee, date and payment method are chosen at checkout.</p>
+      <a class="obtn big" id="checkoutBtn" href="order.html" aria-disabled="true">Proceed to Checkout</a>
+    </aside>
+  </div>
+</main>
+<div data-bi="footer"></div>
+
+<script src="../scripts/components.js"></script>
+<script src="../scripts/chat.js"></script>
+<script src="../scripts/shop/cart.js"></script>
+</body>
+</html>

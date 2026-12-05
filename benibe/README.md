@@ -8,8 +8,8 @@ Fonts (Poppins, Cormorant Garamond) load from Google Fonts, so an internet conne
 
 ## Folder structure
     index.html          entry page: forwards to html/index.html
-    html/               all 24 pages
-    scripts/            components.js, chat.js, plus main/, shop/ and admin/ (one script per page + shared helpers)
+    html/               all 25 pages
+    scripts/            components.js, chat.js, google-auth.js, plus main/, shop/ and admin/ (one script per page + shared helpers)
     css/                base.css, components.css, chat.css, plus main/, shop/ and admin/
     assets/             logos and placeholder photos shared by every page
 
@@ -19,7 +19,7 @@ Inside `html/`, pages link to each other by file name only. Pages load `../css/.
 **Storefront**
 | Page | File | Script (`scripts/main/`) | Style (`css/main/`) |
 |---|---|---|---|
-| Homepage | `index.html` | `site.js` | `home.css` |
+| Homepage (hero slider, add-to-cart buttons) | `index.html` | `site.js` | `home.css` |
 | Products (filters, pagination) | `products.html` | `products.js` | `products.css` |
 | Services + booking popup | `services.html` | `services.js` | `services.css` |
 | Booking confirmation | `booking-confirmation.html` | `booking-confirmation.js` | `confirmation.css` |
@@ -27,7 +27,7 @@ Inside `html/`, pages link to each other by file name only. Pages load `../css/.
 | About Us | `about.html` | `site.js` | `about.css` |
 | Customer profile | `profile.html` | `profile.js` | `profile.css` |
 | Terms & Conditions, Privacy Policy | `terms.html`, `privacy.html` | `site.js` | `legal.css` |
-| Register, Reset password (stand-alone) | `register.html`, `reset-password.html` | `auth.js` | `auth.css` |
+| Register (with Google sign-up), Reset password (stand-alone) | `register.html`, `reset-password.html` | `auth.js` (+ `google-auth.js` on register) | `auth.css` |
 | 404 error (stand-alone) | `404.html` | - | `auth.css` |
 
 `site.js` is shared by the storefront pages (homepage content, scroll reveal, back-to-top and small helpers). Every storefront page also loads `css/main/site.css`.
@@ -37,6 +37,7 @@ Inside `html/`, pages link to each other by file name only. Pages load `../css/.
 |---|---|---|---|
 | Product page + order form | `product.html` | `common.js`, `product.js` | `product.css` |
 | Service reservation (booking form) | `booking.html` | `common.js`, `api.js`, `reservation.js` | `reservation.css` |
+| Cart | `cart.html` | `cart.js` (standalone, no `common.js`) | `checkout.css` + `cart.css` |
 | Checkout | `order.html` | `common.js`, `api.js`, `checkout.js` | `checkout.css` |
 | Track order | `track.html` | `common.js`, `api.js`, `tracklib.js`, `track-order.js` | `track-order.css` |
 | Track booking | `track-booking.html` | `common.js`, `api.js`, `tracklib.js`, `track-booking.js` | `track-booking.css` |
@@ -70,12 +71,34 @@ Names that changed when the folders were merged: `part2/index.html` is now `html
 
 - Links and images are built from the project folder, so the same markup works anywhere.
 - Change shop details (hours, branches, phone, email), the nav links, social links or sidebar links once, at the top of `scripts/components.js`.
-- Page scripts can react to `bi:search` (header search) and `bi:cart-click` (cart icon) events; `event.preventDefault()` replaces the default (search opens the Products page, the cart opens `html/order.html`). Helpers: `BenIbeShell.toast(msg)`, `.openModal(id)`, `.closeModal(el)`, `.setCartCount(n)`.
+- Page scripts can react to `bi:search` (header search) and `bi:cart-click` (cart icon) events; `event.preventDefault()` replaces the default (search opens the Products page, the cart opens `html/cart.html`). Helpers: `BenIbeShell.toast(msg)`, `.openModal(id)`, `.closeModal(el)`, `.setCartCount(n)`.
 - Popups: write them as `.bi-modal` (see `services.html`), open with a `data-modal="id"` button; Esc, the X and a click outside close them.
 - To add a page: copy a similar page into `html/`, change the content and the CSS and script links, and keep the placeholders.
 
 ## Chat popup (prototype)
 The speech-bubble icon in the navbar opens a floating chat (header, messages, text box, send button, quick replies; full-width bottom sheet on phones). It replies automatically (opening hours, delivery, tracking, branches, booking) and keeps the conversation in the browser (`localStorage`, key `benibe-chat-demo`). **There is no chat server yet.** Only `ChatService` at the top of `scripts/chat.js` would change: replace `history()` and `send(text)` with calls to your chat API and keep the message shape `{ from: 'shop' | 'customer', text, at }`.
+
+## Search bar
+The header search box (same on every page) sends you to the Products catalogue: `html/products.html?q=your+words`. On the Products page it also filters live while you type. Every word you type has to match the product's name, category, sub-category or color, so `dried`, `roses` or `red tulips` all work. The shop pages (`product.html`, checkout, tracking, booking) now use the same behavior; before, they sent you to the single-product page, which has no real catalogue to search. The matching rule is the `matches` function in `scripts/main/products.js`.
+
+## Homepage hero slider
+The hero on `html/index.html` is a set of `<img class="hero-slide">` elements. They change every 5 seconds, each new image sliding in from the right, with dots to jump to one, a pause while the mouse is over the hero, and no automatic motion for visitors who have "reduce motion" turned on. The code is the "Homepage hero" block in `scripts/main/site.js`; the look is in `css/main/home.css`.
+- Slides now: `hero.svg`, `svc-hero.svg`, `about-hero.svg`, `order-hero.svg` (all already in `assets/`; swap in real photos with the same names).
+- To add a slide, add another `<img class="hero-slide" ...>` after the others in the hero section. The dots and timing follow by themselves. The first image must keep `is-active`.
+- Change the speed: the `5000` (milliseconds) in `play` in `site.js`.
+
+## Cart
+- The cart is saved in the browser (`localStorage`, key `benibe-cart`) and shared by the product page, the "+" buttons on the homepage and Products page, the cart page and checkout. Item shape: `{ name, price, qty, img?, options?, dedication?, note?, address?, photo? }`.
+- `html/cart.html` (script `scripts/shop/cart.js`, style `css/shop/cart.css`) lists the items with a quantity stepper, Remove, Clear Cart, the subtotal and a Proceed to Checkout button (disabled while the cart is empty). Delivery fee, date and payment stay on the checkout page. The page updates if the cart changes in another tab.
+- The cart icon in the header opens `html/cart.html` on every page and shows the number of items (read from the saved cart on page load, in `components.js`). Checkout's "Back to Cart" button goes to the cart page.
+- The "+" buttons on product cards add one piece of that product; adding the same plain product again raises its quantity.
+
+## Google sign-in
+"Continue with Google" is in the login popup (`components.js`) and "Sign up with Google" is on `html/register.html`. The logic is in `scripts/google-auth.js` (the popup loads it the first time the button is used).
+- **Demo mode (default):** `GOOGLE_CLIENT_ID` at the top of `google-auth.js` is empty, so the button just signs you in for this browser tab as a demo user, then opens the profile page.
+- **Real Google popup:** create an OAuth Client ID (type *Web application*) in the Google Cloud Console, add your site address under *Authorized JavaScript origins* (for testing `http://localhost:8000`; Google sign-in does not work from `file://`), and paste the client ID into `GOOGLE_CLIENT_ID`. The name, email and picture of the chosen account are then saved for the tab (`sessionStorage`, key `benibe.googleUser`).
+- This is still front-end only. A real site must send the Google token to the server, verify it there and create the account and session on the server.
+- There is no separate login page; the login is the popup, opened by "My Account" in the top bar.
 
 ## CSS organisation
 Load order on a page: `base.css` -> `components.css` -> `chat.css` -> site file (`main/site.css` or `shop/site.css`) -> page file(s). Every page links exactly the files it needs. Shared components use the `bi-` prefix (`bi-block__element--modifier`, state classes `is-open`, `is-active`); older page-specific class names were left as they are so nothing else changed. Rules keep their original order inside each file, with responsive `@media` blocks at the bottom (a few stay in place where a later rule depends on them). Colors, fonts and motion are CSS variables in `css/base.css` (`--bi-*`).
@@ -96,9 +119,9 @@ The shop and admin pages ask `api.js` for data; nothing else reads or writes ord
 
 ## Demo behavior, and what still needs a backend
 Everything below works only as a demonstration in the browser; nothing is stored on a server.
-- Login popup, registration, password reset emails, the "My Account" session (a flag kept for the browser tab only)
+- Login popup, registration, Google sign-in (demo until a client ID is set, see above), password reset emails, the "My Account" session (a flag kept for the browser tab only)
 - Customer chat (prototype with automatic replies). The admin "message" buttons still show a "not built yet" message
-- Cart, checkout, order and booking numbers, payments (GCash / card), delivery pricing
+- Cart (kept in the browser only), checkout, order and booking numbers, payments (GCash / card), delivery pricing
 - Order and booking tracking, status changes, confirmation emails or SMS; booking submission to a branch
 - Saved addresses, transaction and log history, profile and password changes, photo uploads (only the file name is recorded)
 - Admin roles and permissions: the staff "Access" checkboxes are saved but not enforced
@@ -114,7 +137,7 @@ Remove these helpers (`mockAdvance`, `mockAdvanceReservation`) before going live
 
 ## Other notes
 - `INTEGRATION.md` (backend endpoints) and `CHANGES.md` (change log) are mentioned in `api.js` but were not in the files received. Add them back if you have them.
-- The customer cart icon opens the checkout page; a separate cart page and real customer sign-in are not built yet.
+- The cart icon opens the cart page (`html/cart.html`). Real customer sign-in (passwords and Google verified on a server) is not built yet.
 
 ## Hosting the 404 page
 `html/404.html` uses relative links. Most hosts look for `404.html` in the site's top folder, so configure your host to serve `html/404.html` (or copy it to the top folder and change its asset and link paths).

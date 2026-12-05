@@ -186,6 +186,14 @@
   place-items: center;
 }
 
+.bi-search input:focus-visible {
+  outline: 0;
+}
+
+.bi-search:focus-within {
+  border-color: var(--bi-red);
+}
+
 .bi-icon-btn {
   position: relative;
   display: grid;
@@ -571,6 +579,44 @@
 .bi-modal .two > div {
   display: grid;
   gap: 0.4rem;
+}
+
+/* ---------- Continue with Google (login popup) ---------- */
+.bi-or {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.7rem;
+  color: var(--bi-muted);
+}
+
+.bi-or::before,
+.bi-or::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--bi-line);
+}
+
+.bi-google {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  width: 100%;
+  padding: 0.55rem 1rem;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--bi-ink);
+  background: #fff;
+  border: 1px solid var(--bi-line);
+  border-radius: var(--bi-radius);
+  transition: background var(--bi-ease), box-shadow var(--bi-ease);
+}
+
+.bi-google:hover {
+  background: #f7f7f7;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
 }
 
 /* ---------- Toast ---------- */

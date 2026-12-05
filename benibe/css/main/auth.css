@@ -211,3 +211,47 @@ body.auth {
     opacity: 0;
   }
 }
+
+/* ---------- Sign up with Google (register page) ---------- */
+.auth-or {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0.9rem 0 0.6rem;
+  font-size: 0.75rem;
+  color: #777;
+}
+
+.auth-or::before,
+.auth-or::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: #d8d0c4;
+}
+
+.auth-google {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  width: 100%;
+  padding: 0.55rem 1rem;
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: #333;
+  background: #fff;
+  border: 1px solid #d8d0c4;
+  border-radius: 4px;
+  transition: background var(--ease), box-shadow var(--ease);
+}
+
+.auth-google:hover:not(:disabled) {
+  background: #f7f7f7;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
+}
+
+.auth-google:disabled {
+  opacity: 0.6;
+  cursor: default;
+}

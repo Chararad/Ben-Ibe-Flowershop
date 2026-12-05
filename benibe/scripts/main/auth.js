@@ -31,6 +31,19 @@
     });
   }
 
+  // Sign up / log in with Google (logic in scripts/google-auth.js; demo mode until a client ID is added there)
+  const gbtn = $('#rg-google');
+  if (gbtn && window.BenIbeGoogle) gbtn.addEventListener('click', () => {
+    gbtn.disabled = true;
+    BenIbeGoogle.signIn().then(user => {
+      $('#rg-status').textContent = user.demo ? 'Signed in with Google (demo – no real account). Taking you to your profile…' : 'Signed in as ' + user.email + '. Taking you to your profile…';
+      setTimeout(() => { location.href = 'profile.html'; }, 1200);
+    }).catch(err => {
+      gbtn.disabled = false;
+      $('#rg-status').textContent = err.message === 'cancelled' ? 'Google sign-in was cancelled.' : 'Google sign-in failed. Please try again.';
+    });
+  });
+
   const rst = $('#reset-form');
   if (rst) {
     const rules = { 'rs-email': EMAIL }; wire(rules);

@@ -86,7 +86,7 @@
   const matches = p => p.price >= st.min && p.price <= st.max && p.rating >= st.rating
     && (!st.colors.size || st.colors.has(p.color))
     && (!st.cats.size || st.cats.has(p.sub ? p.cat + '/' + p.sub : p.cat))
-    && p.name.toLowerCase().includes(st.q.toLowerCase());
+    && st.q.toLowerCase().split(/\s+/).filter(Boolean).every(w => [p.name, p.cat, p.sub, p.color].join(' ').toLowerCase().includes(w));
   const card = (p, i) => `<article class="card" style="--i:${i}"><div class="ph"><img src="../assets/product.svg" alt="${p.name}" loading="lazy" width="300" height="400"></div>
     <div class="row"><span>${p.name}</span><span class="stars" aria-label="Rated ${p.rating} out of 5">${'★'.repeat(p.rating)}${'☆'.repeat(5 - p.rating)} <small>(${p.count})</small></span></div>
     <div class="row"><span class="price">${peso(p.price)}</span><button class="add" aria-label="Add ${p.name} to cart">+</button></div></article>`;

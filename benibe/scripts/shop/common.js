@@ -59,12 +59,11 @@ $('#seeMore').addEventListener('click', () => { shown = reviews.length; renderRe
 renderReviews();
 }
 
-/* ---------- header search on pages without a product grid -> go to the product page ---------- */
+/* ---------- header search on the shop pages -> open the Products catalogue and filter it ---------- */
 document.addEventListener('bi:search', e => {
-  if ($('#grid')) return; // the product page filters its own grid (script.js)
   e.preventDefault();
   const q = e.detail.query;
-  location.href = 'product.html' + (q ? '?q=' + encodeURIComponent(q) : '') + '#more';
+  location.href = 'products.html' + (q ? '?q=' + encodeURIComponent(q) : '');
 });
 
 /* [NEW] shared cart (localStorage) used by the product and checkout pages */

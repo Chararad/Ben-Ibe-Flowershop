@@ -71,7 +71,7 @@ function renderGrid() {
   $('#grid').innerHTML = list.length ? list.map((p, i) => `<button class="card" style="animation-delay:${i * 60}ms" data-toast="Product pages need real product data."><span>${p.name}</span><div class="im"><img src="${p.img}" alt="${p.name}" loading="lazy"></div><b>₱${p.price.toLocaleString('en-PH')}</b></button>`).join('') : '<p class="empty">No products match. Try another category or search.</p>';
 }
 renderGrid();
-document.addEventListener('bi:search', e => { e.preventDefault(); term = e.detail.query.toLowerCase(); cat = 'All'; $$('.chip').forEach(x => x.setAttribute('aria-pressed', x.dataset.c === 'All')); renderGrid(); $('#more').scrollIntoView({ behavior: 'smooth' }); });
+document.addEventListener('bi:search', e => { e.preventDefault(); location.href = 'products.html' + (e.detail.query ? '?q=' + encodeURIComponent(e.detail.query) : ''); }); // the real catalogue lives on products.html
 
 /* ---------- search term passed from other pages (?q=) ---------- */
 const q0 = new URLSearchParams(location.search).get('q');

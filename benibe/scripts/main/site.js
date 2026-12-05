@@ -1,4 +1,4 @@
-/* Ben Ibe Flowers - main site: homepage content, cart badge demo, scroll reveal, back-to-top and small helpers
+/* Ben Ibe Flowers - main site: homepage content, hero slider, add-to-cart buttons, scroll reveal, back-to-top and small helpers
    shared by the page scripts. The navbar, footer, login popup, toast and popups live in js/components.js. */
 (() => {
   const $ = (s, r = document) => r.querySelector(s);
@@ -16,15 +16,47 @@
     <article class="rev"><div class="av" role="img" aria-label="Customer photo placeholder"></div>
     <p>Customer review text goes here.</p><div class="stars" aria-label="5 out of 5">★★★★★</div></article>`).join('');
 
-  // Cart (in-memory demo only: real cart and checkout need a backend)
-  let cart = 0;
-  $('#product-grid')?.addEventListener('click', e => {
-    if (e.target.closest('.add')) { shell.setCartCount(++cart, { pop: true }); shell.toast('Added to cart'); }
+  // Cart: the "+" buttons add the product to the shared cart (localStorage key benibe-cart, shown on html/cart.html)
+  const CART_KEY = 'benibe-cart';
+  const readCart = () => { try { return JSON.parse(localStorage.getItem(CART_KEY)) || []; } catch (e) { return []; } };
+  const addToCart = item => {
+    const c = readCart(), same = c.find(i => i.name === item.name && i.price === item.price && !i.options && !i.dedication && !i.note);
+    if (same) same.qty += 1; else c.push(item);
+    try { localStorage.setItem(CART_KEY, JSON.stringify(c)); } catch (e) { /* storage blocked */ }
+    shell.setCartCount(c.reduce((n, i) => n + i.qty, 0), { pop: true });
+  };
+  document.addEventListener('click', e => {
+    const add = e.target.closest('.add'), card = add && add.closest('.card');
+    if (!card || !card.closest('#product-grid')) return;
+    const name = $('.row span', card).textContent.trim(), price = Number($('.price', card).textContent.replace(/[^\d.]/g, ''));
+    addToCart({ name, price, qty: 1, img: $('img', card).getAttribute('src') });
+    shell.toast('Added ' + name + ' to cart');
   });
-  document.addEventListener('bi:cart-click', e => {
-    e.preventDefault();
-    shell.toast(cart ? `${cart} item(s) in cart – checkout needs backend` : 'Your cart is empty');
-  });
+
+  // Homepage hero: images slide in one after another (dots to jump, pauses on hover, respects reduced motion)
+  const slides = $$('.hero-slide');
+  if (slides.length > 1) {
+    const dots = $('.hero-dots'), reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let cur = 0, timer;
+    dots.innerHTML = slides.map((s, i) => `<button type="button" aria-label="Show image ${i + 1}" aria-current="${i === 0}"></button>`).join('');
+    const go = next => {
+      if (next === cur) return;
+      const from = slides[cur], to = slides[next];
+      to.classList.remove('is-leaving');
+      to.style.transition = 'none'; to.style.transform = 'translateX(100%)'; void to.offsetWidth; // start off-screen on the right
+      to.style.transition = ''; to.style.transform = '';
+      from.classList.remove('is-active'); from.classList.add('is-leaving');
+      to.classList.add('is-active');
+      setTimeout(() => from.classList.remove('is-leaving'), 950);
+      $$('button', dots).forEach((b, i) => b.setAttribute('aria-current', i === next));
+      cur = next;
+    };
+    const play = () => { if (!reduce) { clearInterval(timer); timer = setInterval(() => go((cur + 1) % slides.length), 5000); } };
+    dots.addEventListener('click', e => { const i = $$('button', dots).indexOf(e.target.closest('button')); if (i > -1) { go(i); play(); } });
+    $('.hero').addEventListener('mouseenter', () => clearInterval(timer));
+    $('.hero').addEventListener('mouseleave', play);
+    play();
+  }
 
   // Scroll reveal
   const io = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } }), { threshold: .12 });
