@@ -35,9 +35,36 @@
             'rg-pass2': v => v && v === $('#rg-pass').value ? '' : 'Passwords do not match.' 
         };
         wire(rules);
+        
+        
 
+        reg.addEventListener('submit', async (e) =>{
+            e.preventDefault();
+            
+            const firstName = $('#rg-first').value.trim();
+            const lastName = $('#rg-last').value.trim();
+            const email = $('#rg-email').value.trim();
+            const pass = $('#rg-pass').value;
 
-        reg.addEventListener('submit', async () =>{
+            const hasErrors = Object.entries(rules).some(([id, validate]) => validate($('#' + id).value) !== '');
+                if (hasErrors) return;
+
+            const res = await fetch('/api/auth/register', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json'},
+                body: JSON.stringify({
+                    firstName,
+                    lastName,
+                    email,
+                    password
+                })
+            });
+            const data = await res.json();
+            if(!res.ok){
+                alert(data.error);
+                return;
+            }
+            
 
         });
     }
