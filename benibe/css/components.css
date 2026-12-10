@@ -642,6 +642,41 @@
   transform: translate(-50%, 0);
 }
 
+/* ---------- Cookie notice ---------- */
+.bi-cookie {
+  position: fixed;
+  bottom: 1.2rem;
+  left: 1.2rem;
+  z-index: 90; /* above the page, below popups, chat and toast */
+  width: min(24rem, calc(100% - 2.4rem));
+  padding: 1.2rem 1.4rem 1.4rem;
+  background: var(--bi-cream);
+  border: 1px solid var(--bi-ink);
+  border-radius: 12px;
+  box-shadow: 0 8px 20px rgb(0 0 0 / 0.15);
+  animation: bi-fade var(--bi-ease);
+}
+
+.bi-cookie__title {
+  margin-bottom: 0.4rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.bi-cookie p {
+  margin-bottom: 0.8rem;
+  font-size: 0.75rem;
+  color: var(--bi-muted);
+}
+
+.bi-cookie p a {
+  text-decoration: underline;
+}
+
+.bi-cookie p a:hover {
+  color: var(--bi-red);
+}
+
 /* ---------- Animations ---------- */
 @keyframes bi-pop {
   50% {

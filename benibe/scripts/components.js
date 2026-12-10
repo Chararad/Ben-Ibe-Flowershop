@@ -360,6 +360,26 @@
     document.head.appendChild(s);
   });
 
+  /* ========== Cookie notice (storefront and shop pages; the choice is remembered in this browser) ========== */
+
+  const COOKIE_KEY = 'benibe-cookie-consent';
+  let cookiesAccepted = false;
+  try { cookiesAccepted = localStorage.getItem(COOKIE_KEY) === 'accepted'; } catch (e) { /* storage blocked */ }
+
+  if (header && !cookiesAccepted) { // only pages with the navbar, so not the admin pages
+    document.body.insertAdjacentHTML('afterbegin', `
+<div class="bi bi-cookie" role="region" aria-labelledby="bi-cookie-title">
+  <h2 class="bi-cookie__title" id="bi-cookie-title">We use cookies</h2>
+  <p>We use cookies and similar browser storage to keep your cart and improve your visit. <a href="${url('html/privacy.html')}">Privacy Policy</a></p>
+  <button type="button" class="bi-btn">Accept</button>
+</div>`);
+    const notice = $('.bi-cookie');
+    $('button', notice).addEventListener('click', () => {
+      try { localStorage.setItem(COOKIE_KEY, 'accepted'); } catch (e) { /* storage blocked: hide for this page only */ }
+      notice.remove();
+    });
+  }
+
   /* ========== Public API ========== */
 
   window.BenIbeShell = { ROOT, url, SHOP, toast, openModal, closeModal, setCartCount, isLoggedIn };
