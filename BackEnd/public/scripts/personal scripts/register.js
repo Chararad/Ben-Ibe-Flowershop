@@ -35,14 +35,15 @@
             'rg-pass2': v => v && v === $('#rg-pass').value ? '' : 'Passwords do not match.' 
         };
         wire(rules);
-        reg.addEventListener('submit', e => {
-        e.preventDefault(); 
-        if (!validate(rules)) return;
-        $('#rg-status').textContent = 'Account created (demo – nothing was saved). Taking you to log in…';
-        reg.querySelector('.dark-btn').disabled = true;
-        setTimeout(() => { location.href = 'index.html#login'; }, 1800);
+
+
+        reg.addEventListener('submit', async () =>{
+
         });
     }
+
+
+    //Sign In To Google
     const gbtn = $('#rg-google');
     if (gbtn && window.BenIbeGoogle) gbtn.addEventListener('click', () => {
         gbtn.disabled = true;
