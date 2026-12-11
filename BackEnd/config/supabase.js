@@ -1,4 +1,4 @@
-require('dotenv').config();
+require('dotenv').config({ path: './Secret.env'});
 const { createClient } = require('@supabase/supabase-js');
 
 const supabaseUrl = process.env.SupabaseUrl;

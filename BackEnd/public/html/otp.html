@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Verify your email – Ben Ibe Flowers</title>
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+        <link rel="stylesheet" href="../css/base.css">
+        <link rel="stylesheet" href="../css/main/site.css">
+        <link rel="stylesheet" href="../css/main/auth.css">
+        <link rel="stylesheet" href="../css/main/otp.css">
+    </head>
+    <body class="auth">
+        <main class="auth-wrap">
+            <a class="auth-logo" href="index.html" aria-label="Ben Ibe Flowers home"><img src="../assets/logo.svg" alt="Ben Ibe Flowers" width="190" height="63"></a>
+            <form class="auth-card" id="otp-form" novalidate aria-label="Verify your email">
+                <h1 class="otp-title">Verify your email</h1>
+                <p class="lead">We sent a 6-digit code to <b id="otp-email">your email</b>. Enter it below to finish creating your account.</p>
+                <div class="otp-row" role="group" aria-label="6-digit verification code">
+                    <input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="one-time-code" aria-label="Digit 1" required>
+                    <input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" aria-label="Digit 2" required>
+                    <input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" aria-label="Digit 3" required>
+                    <input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" aria-label="Digit 4" required>
+                    <input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" aria-label="Digit 5" required>
+                    <input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" aria-label="Digit 6" required>
+                </div>
+                <small class="err otp-err" id="otp-e" role="alert"></small>
+                <div class="row-end otp-actions">
+                    <button type="button" class="otp-resend" id="otp-resend" disabled>Resend code</button>
+                    <button class="dark-btn" type="submit">Verify</button>
+                </div>
+                <p class="status" id="otp-status" role="status"></p>
+                <p class="otp-back"><a href="register.html">Use a different email</a></p>
+            </form>
+            <p class="demo" id="otp-demo">Demo only &ndash; no email is sent. Real verification codes need a backend.</p>
+        </main>
+        <script src="../scripts/personal scripts/otp.js"></script>
+    </body>
+</html>
+

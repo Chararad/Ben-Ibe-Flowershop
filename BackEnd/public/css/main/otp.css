@@ -1,0 +1,107 @@
+/* ==========================================================================
+   main/otp.css - html/verify-otp.html (email verification code page).
+   Builds on the stand-alone look in auth.css (.auth-card, .lead, .row-end, .dark-btn, .status).
+   ========================================================================== */
+
+.otp-title {
+  margin: 0.6rem 0.6rem 0;
+  text-align: center;
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: #333;
+}
+
+.lead b {
+  font-weight: 600;
+  color: #333;
+  overflow-wrap: anywhere;
+}
+
+.otp-row {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 0.5rem;
+  margin: 0.9rem 0.2rem 0.3rem;
+}
+
+.auth-card .otp-row input {
+  width: 100%;
+  padding: 0.6rem 0;
+  font-size: 1.3rem;
+  font-weight: 600;
+  text-align: center;
+  color: #333;
+  transition: border-color var(--ease), box-shadow var(--ease);
+}
+
+.auth-card .otp-row input:focus {
+  outline: 0;
+  border-color: #8f7e6e;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.16), 0 0 0 3px #eadccb;
+}
+
+.otp-row.shake {
+  animation: otp-shake 0.4s;
+}
+
+.otp-err {
+  display: block;
+  min-height: 1rem;
+  text-align: center;
+}
+
+.otp-actions {
+  justify-content: space-between;
+}
+
+.otp-resend {
+  font-size: 0.8rem;
+  color: #555;
+  text-decoration: underline;
+  transition: color var(--ease);
+}
+
+.otp-resend:hover:not(:disabled) {
+  color: var(--red);
+}
+
+.otp-resend:disabled {
+  text-decoration: none;
+  color: #8a8279;
+  cursor: default;
+}
+
+.auth-card .status {
+  text-align: center;
+}
+
+.otp-back {
+  margin-top: 0.5rem;
+  text-align: center;
+  font-size: 0.75rem;
+  color: #555;
+}
+
+.otp-back a {
+  text-decoration: underline;
+}
+
+.otp-back a:hover {
+  color: var(--red);
+}
+
+@keyframes otp-shake {
+  20%, 60% {
+    transform: translateX(-6px);
+  }
+
+  40%, 80% {
+    transform: translateX(6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .otp-row.shake {
+    animation: none;
+  }
+}

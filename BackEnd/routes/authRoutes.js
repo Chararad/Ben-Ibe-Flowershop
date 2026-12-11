@@ -3,28 +3,34 @@ const router = express.Router();
 const supabase = require('../config/supabase');
 
 router.post('/register', async (req, res) =>{
-    const { firstName, lastName, email, password} = req.body;
+    try{
+        const { firstName, lastName, email, password} = req.body;
 
-    if (!firstName || !lastName || !email || !password){
-        return res.status(400).json({ error : 'All fields are required.'});
-    }
-
-    const {data, error} = await supabase.auth.signUp({
-        email,
-        password,
-        options : {
-            data : { firstName, lastName }
+        if (!firstName || !lastName || !email || !password){
+            return res.status(400).json({ error : 'All fields are required.'});
         }
-    });
 
-    if (error){
-        return res.status(400).json({error : error.message});
+        const {data, error} = await supabase.auth.signUp({
+            email,
+            password,
+            options : {
+                data : { firstName, lastName }
+            }
+        });
+
+        if (error){
+            return res.status(400).json({error : error.message});
+        }
+
+        res.status(201).json({
+            message: 'OTP sent to your email',
+            user: data.user
+        })
     }
-
-    res.status(201).json({
-        message: 'OTP sent to your email',
-        user: data.user
-    })
+    catch(err){
+        console.log('Register route crash: ', err);
+        res.status(500).json({ error: err.message || 'Internal Server Error'});
+    }
 });
 
 router.post('/verify-otp', async (req, res) =>{

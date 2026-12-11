@@ -41,31 +41,38 @@
         reg.addEventListener('submit', async (e) =>{
             e.preventDefault();
             
+            console.log("Submitted Form")
             const firstName = $('#rg-first').value.trim();
             const lastName = $('#rg-last').value.trim();
             const email = $('#rg-email').value.trim();
             const pass = $('#rg-pass').value;
 
-            const hasErrors = Object.entries(rules).some(([id, validate]) => validate($('#' + id).value) !== '');
-                if (hasErrors) return;
+            console.log({firstName, lastName, email, pass})
+            if(!validate(rules)) return;
 
             const res = await fetch('/api/auth/register', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json'},
                 body: JSON.stringify({
-                    firstName,
-                    lastName,
-                    email,
-                    password
+                    firstName: firstName,
+                    lastName: lastName,
+                    email: email,
+                    password: pass
                 })
             });
+            console.log({firstName, lastName, email, pass})
             const data = await res.json();
+            console.log("Awaiting")
             if(!res.ok){
-                alert(data.error);
+                $('#rg-status').textContent = data.error;
                 return;
             }
-            
+            console.log("Redirecting");
 
+            $('#rg-status').textContent = "Verification code sent! Redirecting...";
+            sessionStorage.setItem('pending_verify_email', email);
+            setTimeout (() => { location.href = '/html/otp.html';}, 800);
+ 
         });
     }
 

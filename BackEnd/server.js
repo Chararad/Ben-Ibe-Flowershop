@@ -1,4 +1,5 @@
 const path =  require('path')
+const authRoutes = require('./routes/authRoutes');
 require('dotenv').config({path : './Secret.env' });
 
 const express = require('express');
@@ -6,8 +7,9 @@ const express = require('express');
 const app = express();
 const myPort = process.env.PortNumber || 3000;
 
-app.use(express.json());
 
+app.use(express.json());
+app.use('/api/auth', authRoutes);
 app.use(express.static(path.join(__dirname, 'public')));
 
 app.listen(myPort, () =>{
