@@ -1,22 +1,14 @@
-/* Ben Ibe Flowers – Verify email (OTP) page, frontend demo.
-   No email is sent: a random 6-digit code is made in the browser and shown in the demo note at the bottom.
-   A real site creates the code on the server, emails it (Resend) and checks it there.
-   Opened from register.html as verify-otp.html?email=... */
+/* Ben Ibe Flowers - Verify email (OTP) page: html/otp.html + css/main/otp.css.
+   Handles the 8 code boxes and the Resend wait. Creating, emailing and checking the code belong on the server.
+   Opened from register.html as otp.html?email=... */
 (() => {
   const $ = (s, r = document) => r.querySelector(s);
   const form = $('#otp-form'), boxes = [...document.querySelectorAll('.otp-row input')], row = $('.otp-row');
   const err = $('#otp-e'), status = $('#otp-status'), resend = $('#otp-resend'), submit = form.querySelector('.dark-btn');
-  const KEY = 'benibe.otp', LIFE = 5 * 60 * 1000, WAIT = 30, MAX_TRIES = 5;
+  const WAIT = 30;
 
   const email = (new URLSearchParams(location.search).get('email') || '').trim();
   if (email) $('#otp-email').textContent = email;
-
-  let state; try { state = JSON.parse(sessionStorage.getItem(KEY)); } catch (e) { state = null; }
-  const save = () => { try { sessionStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* storage blocked */ } };
-  const issue = () => { state = { email, code: String(Math.floor(100000 + Math.random() * 900000)), expires: Date.now() + LIFE, tries: 0 }; save(); showDemo(); };
-  const showDemo = () => { $('#otp-demo').innerHTML = 'Demo only &ndash; no email is sent. Your code is <b>' + state.code + '</b>.'; };
-
-  if (!state || state.email !== email) issue(); else showDemo();
 
   const value = () => boxes.map(b => b.value).join('');
   const clear = () => { boxes.forEach(b => { b.value = ''; b.classList.remove('bad'); }); boxes[0].focus(); };
@@ -50,22 +42,14 @@
   form.addEventListener('submit', e => {
     e.preventDefault(); status.textContent = '';
     const v = value();
-    if (v.length < boxes.length) { fail('Enter all 6 digits.'); boxes[v.length].focus(); return; }
-    if (state.tries >= MAX_TRIES) { fail('Too many wrong tries. Request a new code.'); return; }
-    if (Date.now() > state.expires) { fail('This code has expired. Request a new one.'); return; }
-    if (v !== state.code) {
-      state.tries++; save();
-      fail(state.tries >= MAX_TRIES ? 'Too many wrong tries. Request a new code.' : 'That code is not right. ' + (MAX_TRIES - state.tries) + ' tr' + (MAX_TRIES - state.tries === 1 ? 'y' : 'ies') + ' left.');
-      return;
-    }
-    try { sessionStorage.removeItem(KEY); } catch (x) { /* storage blocked */ }
+    if (v.length < boxes.length) { fail('Enter all 8 digits.'); boxes.find(b => !b.value).focus(); return; }
+    // TODO (backend): send email + v to the server and continue only if it accepts the code; otherwise call fail().
     err.textContent = ''; boxes.forEach(b => { b.disabled = true; });
     submit.disabled = true; resend.disabled = true;
-    status.textContent = 'Email verified (demo – nothing was saved). Taking you to log in…';
-    setTimeout(() => { location.href = 'index.html#login'; }, 1800);
+    location.href = 'index.html#login';
   });
 
-  // Resend: new code, 30-second wait before the next one
+  // Resend: 30-second wait before it can be used again
   let timer;
   const countdown = () => {
     let left = WAIT; clearInterval(timer); resend.disabled = true;
@@ -73,7 +57,8 @@
     tick(); timer = setInterval(tick, 1000);
   };
   resend.addEventListener('click', () => {
-    issue(); clear(); err.textContent = ''; status.textContent = 'A new code was sent.'; countdown();
+    // TODO (backend): ask the server to email a new code to this address.
+    clear(); err.textContent = ''; status.textContent = 'A new code was sent.'; countdown();
   });
 
   countdown(); boxes[0].focus();

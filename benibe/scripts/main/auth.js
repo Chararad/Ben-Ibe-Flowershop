@@ -27,7 +27,7 @@
       e.preventDefault(); if (!validate(rules)) return;
       $('#rg-status').textContent = 'Account created (demo – nothing was saved). Taking you to verify your email…';
       reg.querySelector('.dark-btn').disabled = true;
-      setTimeout(() => { location.href = 'verify-otp.html?email=' + encodeURIComponent($('#rg-email').value.trim()); }, 1800);
+      setTimeout(() => { location.href = 'otp.html?email=' + encodeURIComponent($('#rg-email').value.trim()); }, 1800);
     });
   }
 

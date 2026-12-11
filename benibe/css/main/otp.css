@@ -1,5 +1,5 @@
 /* ==========================================================================
-   main/otp.css - html/verify-otp.html (email verification code page).
+   main/otp.css - html/otp.html (email verification code page).
    Builds on the stand-alone look in auth.css (.auth-card, .lead, .row-end, .dark-btn, .status).
    ========================================================================== */
 
@@ -19,13 +19,14 @@
 
 .otp-row {
   display: grid;
-  grid-template-columns: repeat(6, 1fr);
-  gap: 0.5rem;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 0.3rem;
   margin: 0.9rem 0.2rem 0.3rem;
 }
 
 .auth-card .otp-row input {
   width: 100%;
+  min-width: 0;
   padding: 0.6rem 0;
   font-size: 1.3rem;
   font-weight: 600;

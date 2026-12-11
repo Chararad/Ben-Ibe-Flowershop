@@ -28,7 +28,7 @@ Inside `html/`, pages link to each other by file name only. Pages load `../css/.
 | Customer profile | `profile.html` | `profile.js` | `profile.css` |
 | Terms & Conditions, Privacy Policy | `terms.html`, `privacy.html` | `site.js` | `legal.css` |
 | Register (with Google sign-up), Reset password (stand-alone) | `register.html`, `reset-password.html` | `auth.js` (+ `google-auth.js` on register) | `auth.css` |
-| Verify email / OTP (stand-alone) | `verify-otp.html` | `otp.js` | `auth.css` + `otp.css` |
+| Verify email / OTP (stand-alone) | `otp.html` | `otp.js` | `auth.css` + `otp.css` |
 | 404 error (stand-alone) | `404.html` | - | `auth.css` |
 
 `site.js` is shared by the storefront pages (homepage content, scroll reveal, back-to-top and small helpers). Every storefront page also loads `css/main/site.css`.
@@ -102,11 +102,10 @@ The hero on `html/index.html` is a set of `<img class="hero-slide">` elements. T
 - There is no separate login page; the login is the popup, opened by "My Account" in the top bar.
 
 ## Verify email (OTP) page
-`html/verify-otp.html` (script `scripts/main/otp.js`, style `css/main/otp.css`, on top of `auth.css`) is the step after registering: **Register -> Verify email -> Log in popup**. Submitting the register form now opens `verify-otp.html?email=...` instead of going straight to the login popup. Google sign-up skips it, because Google already verifies the email.
-- 6 boxes for the code: digits only, jumps to the next box as you type, Backspace and the arrow keys move between boxes, and pasting a code fills all boxes.
-- Wrong code shows an error and shakes the boxes; 5 wrong tries lock the code until you press Resend. A code lasts 5 minutes. Resend makes a new code and has a 30-second wait.
-- A correct code shows a message and opens the login popup (`index.html#login`). "Use a different email" goes back to the register page.
-- **Demo only:** no email is sent. The code is made in the browser and shown in the note under the card. For a real site, remove that note and make the code, email it (Resend) and check it on the server. The limits at the top of `otp.js` (`LIFE`, `WAIT`, `MAX_TRIES`) are the place to change the timing and tries.
+`html/otp.html` (script `scripts/main/otp.js`, style `css/main/otp.css`, on top of `auth.css`) is the step after registering: **Register -> Verify email -> Log in popup**. Submitting the register form now opens `otp.html?email=...` instead of going straight to the login popup. Google sign-up skips it, because Google already verifies the email.
+- 8 boxes for the code: digits only, jumps to the next box as you type, Backspace and the arrow keys move between boxes, and pasting a code fills all boxes.
+- Resend has a 30-second wait (`WAIT` at the top of `otp.js`).
+- **Front end only:** no code is created, emailed or checked, so any 8 digits continue to the login popup. Connect the server at the two `TODO (backend)` comments in `otp.js`, including expiry and a limit on wrong tries.
 
 ## CSS organisation
 Load order on a page: `base.css` -> `components.css` -> `chat.css` -> site file (`main/site.css` or `shop/site.css`) -> page file(s). Every page links exactly the files it needs. Shared components use the `bi-` prefix (`bi-block__element--modifier`, state classes `is-open`, `is-active`); older page-specific class names were left as they are so nothing else changed. Rules keep their original order inside each file, with responsive `@media` blocks at the bottom (a few stay in place where a later rule depends on them). Colors, fonts and motion are CSS variables in `css/base.css` (`--bi-*`).
