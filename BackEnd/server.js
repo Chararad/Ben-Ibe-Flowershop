@@ -1,3 +1,5 @@
+
+const cookieParser = require('cookie-parser')
 const path =  require('path')
 const authRoutes = require('./routes/authRoutes');
 require('dotenv').config({path : './Secret.env' });
@@ -9,6 +11,7 @@ const myPort = process.env.PortNumber || 3000;
 
 
 app.use(express.json());
+app.use(cookieParser());
 app.use('/api/auth', authRoutes);
 app.use(express.static(path.join(__dirname, 'public')));
 

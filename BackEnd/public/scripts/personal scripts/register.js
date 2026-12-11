@@ -71,7 +71,9 @@
 
             $('#rg-status').textContent = "Verification code sent! Redirecting...";
             sessionStorage.setItem('pending_verify_email', email);
-            setTimeout (() => { location.href = '/html/otp.html';}, 800);
+            setTimeout (() => { 
+                location.href = `/html/otp.html?email=${encodeURIComponent(email)}`;
+            }, 800);
  
         });
     }
