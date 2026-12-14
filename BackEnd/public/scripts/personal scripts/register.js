@@ -1,4 +1,8 @@
 (() => {
+    function goToLogin(email = ''){
+        const query = email ? `?openLogin=1&email=${encodeURIComponent(email)}` : `?openLogin=1`;
+        location.href = `../index.html${query}`;
+    }
     const $ = (s, r = document) => r.querySelector(s);
     const check = (rules, id) => {
         const e = $('#' + id), m = rules[id](e.value);
@@ -65,6 +69,9 @@
             console.log("Awaiting")
             if(!res.ok){
                 $('#rg-status').textContent = data.error;
+                if(res.status === 409){
+                    setTimeout(() => goToLogin(email), 1200)
+                }
                 return;
             }
             console.log("Redirecting");
@@ -77,6 +84,12 @@
  
         });
     }
+
+    const AR = document.getElementById('ar');
+    AR.addEventListener('click', (e) =>{
+        e.preventDefault();
+        goToLogin();
+    })
 
 
     //Sign In To Google
@@ -97,4 +110,5 @@
         const rules = { 'rs-email': EMAIL }; wire(rules);
         rst.addEventListener('submit', e => { e.preventDefault(); $('#rs-status').textContent = ''; if (validate(rules)) $('#rs-status').textContent = 'Email Sent!'; });
     }
+
 })();

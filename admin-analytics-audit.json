@@ -1,0 +1,404 @@
+{
+  "scope": {
+    "admin_pages": [
+      "benibe/html/admin-dashboard.html",
+      "benibe/html/admin-bookings.html",
+      "benibe/html/admin-customers.html",
+      "benibe/html/admin-orders.html",
+      "benibe/html/admin-products.html",
+      "benibe/html/admin-profile.html",
+      "benibe/html/admin-staff.html"
+    ],
+    "associated_scripts": [
+      "benibe/scripts/admin/dashboard.js",
+      "benibe/scripts/admin/bookings.js",
+      "benibe/scripts/admin/customers.js",
+      "benibe/scripts/admin/orders.js",
+      "benibe/scripts/admin/products.js",
+      "benibe/scripts/admin/profile.js",
+      "benibe/scripts/admin/staff.js",
+      "benibe/scripts/admin/shell.js",
+      "benibe/scripts/shop/api.js"
+    ],
+    "notes": "These are the admin HTML pages found in the repository. No parallel admin-*.html dashboard set was found in BackEnd/public."
+  },
+  "kpi_cards": [
+    {
+      "label": "Today's Sales",
+      "selector": "#stats > .sc:nth-child(1) .sc-row > b",
+      "format": "PHP currency, integer display with locale grouping (for example, ₱123,456)",
+      "measures": "Today's sales. The mock returns a fixed salesToday value; the displayed delta is also fixed at 13.01% from yesterday.",
+      "caption_selector": "#stats > .sc:nth-child(1) .cap"
+    },
+    {
+      "label": "Today's Orders",
+      "selector": "#stats > .sc:nth-child(2) .sc-row > b",
+      "format": "Count",
+      "measures": "Today's order count. The mock returns 36; the displayed delta is fixed at 34.94% from yesterday.",
+      "caption_selector": "#stats > .sc:nth-child(2) .cap"
+    },
+    {
+      "label": "Pending Orders",
+      "selector": "#stats > .sc:nth-child(3) .sc-row > b",
+      "format": "Count",
+      "measures": "Orders whose status is pending."
+    },
+    {
+      "label": "Low Stock",
+      "selector": "#stats > .sc:nth-child(4) .sc-row > b",
+      "format": "Count of inventory items",
+      "measures": "Inventory items with fewer than 50 stems."
+    },
+    {
+      "label": "Pending Payments",
+      "selector": "#stats > .sc:nth-child(5) .sc-row > b",
+      "format": "Count",
+      "measures": "Orders with payment pending and an order status other than canceled."
+    },
+    {
+      "label": "Deliveries Today",
+      "selector": "#stats > .sc:nth-child(6) .sc-row > b",
+      "format": "Count",
+      "measures": "All out-for-delivery orders plus today's pending/preparing orders; the out-for-delivery count is not restricted to today's records.",
+      "caption_selector": "#stats > .sc:nth-child(6) .cap",
+      "caption_measures": "Shows the out-for-delivery count."
+    }
+  ],
+  "charts": [
+    {
+      "title": "Sales Overview",
+      "container_id": "chart",
+      "selector": "#chart",
+      "rendered_element": "A plain SVG line chart is injected into the div; no canvas or charting library is used.",
+      "chart_type": "Line",
+      "x_axis": "Period labels: calendar dates for daily and weekly views; Jan-Dec month abbreviations for monthly view.",
+      "y_axis": "Sales values; tick labels use compact thousands notation (K).",
+      "tooltip": "Shows the selected label and rounded-thousands value; screen-reader text in #chartLive reports the value as PHP currency.",
+      "grouping_periods": {
+        "daily": "30 daily points, ending on the current date.",
+        "weekly": "12 points spaced 7 days apart, ending on the current date.",
+        "monthly": "12 monthly points labeled Jan-Dec."
+      },
+      "data_note": "Monthly values are fixed mock values; daily and weekly values are generated synthetic wave values, not calculated from orders."
+    }
+  ],
+  "tables_and_lists": {
+    "dashboard": [
+      {
+        "name": "Recent Orders",
+        "selector": "#recent",
+        "kind": "Table",
+        "columns": [
+          "Order ID",
+          "Customer",
+          "Product",
+          "Amount",
+          "Payment",
+          "Delivery",
+          "Status"
+        ],
+        "population": "Up to 7 records from the underlying orders array; the dashboard code does not sort this list by date before taking the first 7."
+      },
+      {
+        "name": "Today's Transaction",
+        "selector": "#tx",
+        "kind": "Table",
+        "columns": [
+          "Customer (with order name as a secondary line)",
+          "Time",
+          "Location",
+          "Status"
+        ],
+        "population": "Orders marked as today's records in the mock data. The adjacent #txCount is hardcoded to 36, while the seed currently marks 8 rows as today's records."
+      },
+      {
+        "name": "Low Stock Alert",
+        "selector": "#lowList",
+        "kind": "List",
+        "fields": [
+          "Product/item name",
+          "Stems left"
+        ],
+        "population": "Up to 3 lowest-stock items; threshold is fewer than 50 stems. A View all action opens a list of item names and stem counts."
+      },
+      {
+        "name": "Notifications",
+        "selector": "#bellList",
+        "kind": "Popover list",
+        "fields": [
+          "Notification text",
+          "Date"
+        ],
+        "population": "Mock notification entries loaded by the shared admin shell; not an analytics metric."
+      }
+    ],
+    "other_admin_pages": [
+      {
+        "page": "admin-orders.html",
+        "name": "All Orders",
+        "selector": "#oBody",
+        "columns": [
+          "Order ID",
+          "Customer",
+          "Product",
+          "Amount",
+          "Payment",
+          "Delivery Date",
+          "Status",
+          "Actions"
+        ],
+        "related_detail": "The selected order detail panel displays customer, phone, address, delivery date, assigned staff, item name/options/price/quantity, payment/status controls, and a status timeline."
+      },
+      {
+        "page": "admin-bookings.html",
+        "name": "Calendar",
+        "selector": "#calBody",
+        "columns": [
+          "Sun",
+          "Mon",
+          "Tue",
+          "Wed",
+          "Thu",
+          "Fri",
+          "Sat"
+        ],
+        "related_detail": "Calendar cells show booking service and status; selecting a day can list booking time, service, customer, and status."
+      },
+      {
+        "page": "admin-bookings.html",
+        "name": "Upcoming bookings / All bookings",
+        "selector": "#bBody",
+        "columns": [
+          "Booking ID",
+          "Customer",
+          "Service",
+          "Date & Time",
+          "Guest / qty",
+          "Deposit",
+          "Status",
+          "Actions"
+        ],
+        "population": "Upcoming view initially shows up to 3 rows; List view shows all bookings with pagination."
+      },
+      {
+        "page": "admin-customers.html",
+        "name": "All Customers",
+        "selector": "#cBody",
+        "columns": [
+          "ID",
+          "Name",
+          "Email",
+          "Phone",
+          "Location",
+          "Orders",
+          "Status",
+          "Actions"
+        ],
+        "related_detail": "Customer details include Joined, Total Spent, and Recent Orders.",
+        "related_mini_table": {
+          "selector": "#detail .mini",
+          "columns": [
+            "Order",
+            "Amount",
+            "Status"
+          ]
+        }
+      },
+      {
+        "page": "admin-products.html",
+        "name": "Products",
+        "selector": "#pBody",
+        "columns": [
+          "Product ID",
+          "Product Name",
+          "Stock",
+          "Size/Dimension",
+          "Price",
+          "Category",
+          "Type",
+          "Photo",
+          "Description",
+          "Edit",
+          "Delete"
+        ],
+        "display_limit": "7 rows until View All Products is selected."
+      },
+      {
+        "page": "admin-products.html",
+        "name": "Flower inventory / Restock",
+        "selector": "#iBody",
+        "columns": [
+          "Item ID",
+          "Type",
+          "Stems",
+          "Category",
+          "Photo",
+          "Edit",
+          "Delete"
+        ],
+        "display_limit": "7 rows until View All Items is selected."
+      },
+      {
+        "page": "admin-staff.html",
+        "name": "All Staff",
+        "selector": "#sBody",
+        "columns": [
+          "ID",
+          "Name",
+          "Role",
+          "Email",
+          "Phone",
+          "Last Active",
+          "Status",
+          "Actions"
+        ],
+        "related_detail": "Staff detail includes status, last active, open-work counts for orders/bookings, and access rights."
+      },
+      {
+        "page": "admin-profile.html",
+        "name": "Recent Log History",
+        "selector": "#logRecent",
+        "columns": [
+          "TransactionID",
+          "User",
+          "Activity time",
+          "Activity"
+        ],
+        "population": "Latest 7 records."
+      },
+      {
+        "page": "admin-profile.html",
+        "name": "All Log History",
+        "selector": "#logAll",
+        "columns": [
+          "TransactionID",
+          "User",
+          "Activity time",
+          "Activity"
+        ],
+        "population": "Up to 100 records; #lCount reports loaded count versus total."
+      }
+    ],
+    "dashboard_absences": [
+      "No top-selling products widget was found on the dashboard.",
+      "No upcoming reservations/bookings widget was found on the dashboard; bookings are shown on the separate admin-bookings.html page."
+    ]
+  },
+  "filters_and_controls": {
+    "dashboard": [
+      {
+        "label": "Sales period",
+        "selector": "#period",
+        "options": [
+          "daily",
+          "weekly",
+          "monthly"
+        ],
+        "default": "monthly",
+        "effect": "Reloads the chart data."
+      },
+      {
+        "label": "Search orders and deliveries",
+        "selector": "#adminSearch",
+        "effect": "Client-side filter across the Recent Orders and Today's Transaction rows."
+      }
+    ],
+    "admin-orders.html": [
+      "Status pills: All, Pending, Preparing, Out for delivery, Complete, Canceled.",
+      "Delivery date preset: All dates, Today, This week, This month, Next 30 days, Custom range.",
+      "Custom range date inputs: #drFrom and #drTo.",
+      "Search orders by customer/product: #adminSearch.",
+      "Search order ID: #idQ.",
+      "Pagination: #pager."
+    ],
+    "admin-bookings.html": [
+      "View toggle: Calendar or List.",
+      "Status filter: Pending, Confirmed, Preparing, Completed, Declined.",
+      "Service filter: populated from the available service list.",
+      "Search customer/service: #adminSearch.",
+      "Search booking ID: #idQ.",
+      "Calendar month navigation: #prevM and #nextM.",
+      "List pagination: #pager."
+    ],
+    "admin-customers.html": [
+      "Search name/email/phone: #cq and shared header #adminSearch.",
+      "Location filter: #fLoc.",
+      "Status filter: Active or Inactive via #fSt.",
+      "Pagination: #pager.",
+      "Export button exports rows matching the active filters."
+    ],
+    "admin-products.html": [
+      "Product category filter: #fP (All, Fresh, Dried, Dome, Balloon).",
+      "Inventory category filter: #fI (All, Fresh, Dried, Dome, Balloon).",
+      "Shared header search: #adminSearch.",
+      "View All / Show fewer controls for each table."
+    ],
+    "admin-staff.html": [
+      "Search staff: #sq and shared header #adminSearch.",
+      "Role filter: #fRole.",
+      "Status filter: Online, Offline, Inactive via #fSt.",
+      "Pagination: #pager."
+    ],
+    "admin-profile.html": [
+      "Manage Profile / Log History tabs.",
+      "Shared header search: #adminSearch filters the currently visible log table.",
+      "View All Records switches to the full log tab."
+    ]
+  },
+  "current_data_source": {
+    "implementation": "benibe/scripts/shop/api.js exposes an Api mock layer. Its methods return delayed Promises; no fetch() implementation was found in that file. Endpoint references in comments describe the intended backend contract, not active requests.",
+    "dashboard_data": {
+      "storage": "Orders are read from localStorage key benibe-admin-orders-v2; when absent, seeded sample orders are generated and saved. Inventory is read from benibe-admin-inventory or falls back to seeded sample inventory.",
+      "hardcoded_or_synthetic_values": [
+        "Today's sales (123456), sales delta (13.01%), today's orders (36), orders delta (34.94%), and transaction total (36) are fixed mock values.",
+        "Monthly chart points use a fixed 12-value array.",
+        "Daily and weekly chart points are generated by synthetic wave functions.",
+        "Pending order/payment/delivery counts and low-stock count are computed from the mock order/inventory records.",
+        "The dashboard transaction total of 36 does not match the 8 seed orders currently marked as today's transactions."
+      ],
+      "local_storage_keys": [
+        "benibe-admin-orders-v2",
+        "benibe-admin-inventory"
+      ]
+    },
+    "other_admin_data": "Other admin pages also use Api mock methods and browser localStorage-backed or seeded data, including bookings, customers, staff, products, profile, activity log, and notification state. The frontend does not currently fetch these records from a live API.",
+    "documented_endpoint_contracts": [
+        "GET /api/admin/dashboard",
+        "GET /api/admin/sales?period=daily|weekly|monthly",
+        "GET /api/admin/me",
+        "GET /api/admin/notifications",
+        "POST /api/admin/notifications/read",
+        "GET /api/admin/activity-log?limit=7",
+        "GET /api/admin/orders?status=&q=&id=&from=&to=&page=&pageSize=",
+        "GET /api/admin/orders/:id",
+        "PATCH /api/admin/orders/:id",
+        "GET /api/admin/bookings/calendar?month=YYYY-MM&status=&service=&q=",
+        "GET /api/admin/bookings?scope=upcoming|all&status=&service=&q=&id=&page=&pageSize=",
+        "GET /api/admin/bookings/:id",
+        "PATCH /api/admin/bookings/:id",
+        "GET /api/admin/customers?q=&location=&status=&page=&pageSize=",
+        "GET /api/admin/customers/locations",
+        "GET /api/admin/customers/:id",
+        "PATCH /api/admin/customers/:id",
+        "DELETE /api/admin/customers/:id",
+        "GET /api/admin/customers/export?q=&location=&status=",
+        "GET /api/admin/staff/list?q=&role=&status=online|offline|inactive&page=&pageSize=",
+        "GET /api/admin/staff",
+        "GET /api/admin/staff/:id",
+        "POST /api/admin/staff",
+        "PATCH /api/admin/staff/:id",
+        "DELETE /api/admin/staff/:id",
+        "GET /api/admin/products",
+        "POST /api/admin/products",
+        "PATCH /api/admin/products/:id",
+        "DELETE /api/admin/products/:id",
+        "GET /api/admin/stock?low=1",
+        "POST /api/admin/stock",
+        "PATCH /api/admin/stock/:id",
+        "POST /api/admin/stock/:id/restock",
+        "DELETE /api/admin/stock/:id",
+        "PATCH /api/admin/me"
+    ],
+    "actual_network_requests": "None found for the admin dashboard data methods; the listed routes are documented contracts only."
+  }
+}

@@ -5,7 +5,7 @@
     const $ = (s, r = document) => r.querySelector(s);
     const form = $('#otp-form'), boxes = [...document.querySelectorAll('.otp-row input')], row = $('.otp-row');
     const err = $('#otp-e'), status = $('#otp-status'), resend = $('#otp-resend'), submit = form.querySelector('.dark-btn');
-    const WAIT = 30;
+    const WAIT = 60;
 
     const email = (new URLSearchParams(location.search).get('email') || sessionStorage.getItem('pending_verify_email') || '' ).trim();
     if (email) $('#otp-email').textContent = email;
@@ -92,7 +92,9 @@
         tick(); timer = setInterval(tick, 1000);
     };
 
-    resend.addEventListener('click', async () => {
+    resend.addEventListener('click', async (e) => {
+        e.preventDefault();
+
         if(!email){
             fail('Missing email. Please register again.');
             return;

@@ -1,0 +1,3 @@
+Resend -> Brevo
+Suggestion: FROM My Account Logout when signed in, My Account when not signed in TO Sign In when not signed in, Hi, [Name] Logout when signed in WHERE part = navbar
+when logged in: is it index.html or profile.html

@@ -187,7 +187,6 @@
                     <p class="bi-or"><span>or</span></p>
                     <button type="button" class="bi-google" data-google>${GOOGLE_ICON}Continue with Google</button>
                     <p class="note">New here? <a href="${url('html/register.html')}">Create an account</a> &middot; <a href="${url('html/reset-password.html')}">Forgot password?</a></p>
-                    <p class="note">Demo only &ndash; real authentication needs a backend.</p>
                 </form>
             </div>
         </div>`;
@@ -310,66 +309,143 @@
     } 
     catch (e) { /* storage blocked or empty */ }
 
-    /* ========== Demo account session (frontend only: a flag kept for this browser tab) ========== */
+    let currentUser = null;
+    const isLoggedIn = () => !!currentUser;
+    const getUser = () => currentUser;
+    
+    function updateAuthUI(){
+        $$('[data-logout]').forEach(btn => {
+            btn.hidden = !currentUser;
+        });
+        
+    }
 
-    const SESSION_KEY = 'benibe.demoUser';
-    const isLoggedIn = () => { try { return sessionStorage.getItem(SESSION_KEY) === '1'; } catch (e) { return false; } };
+    updateAuthUI();
 
-    $$('[data-account]').forEach(b => b.addEventListener('click', () => {
-        if (isLoggedIn()) location.href = url('html/profile.html'); else openModal('login-modal');
-    }));
-    $$('[data-logout]').forEach(b => b.addEventListener('click', () => {
-        try { 
-            sessionStorage.removeItem(SESSION_KEY); 
-        } 
-        catch (e) { /* storage blocked */ }
-        toast('Logged out (demo)');
-        if (document.body.dataset.page === 'profile') setTimeout(() => { location.href = url('html/index.html'); }, 900);
+    async function checkSession(){
+        try{
+            const res = await fetch('/api/auth/me', {
+                credentials: 'include'
+            });
+            if (res.ok){
+                const data = await res.json();
+                currentUser = data.user || data;
+            }
+            else 
+                currentUser = null;
+        }
+        catch(err){
+            currentUser = null
+        }
+
+        updateAuthUI();
+
+        document.dispatchEvent(new CustomEvent('bi:auth-ready', {
+            detail: {
+                user: currentUser
+            }
+        }));
+
+        if (!currentUser && document.body.dataset.page === 'profile'){
+            location.href = url('index.html#login');
+        }
+    }
+
+    checkSession();
+
+    $$('[data-account]').forEach(b => b.addEventListener('click', () =>{
+        if(isLoggedIn()) location.href = url('html/profile.html');
+        else openModal('login-modal');
+    }))
+
+    $$('[data-logout]').forEach(b => b.addEventListener('click', async () =>{
+        try{
+            await fetch('/api/auth/logout', {
+                method: 'POST',
+                credentials: 'include'
+            });
+            
+        }
+        catch(err){}
+
+        currentUser = null;
+        updateAuthUI();
+        toast('Logged Out');
+        if(document.body.dataset.page === 'profile'){
+            setTimeout(() => {
+                location.href = url('index.html');
+            }, 700)
+        }
     }));
 
     const loginForm = $('#login-form');
-    if (loginForm) {
-        loginForm.addEventListener('submit', e => {
+    if(loginForm){
+        loginForm.addEventListener('submit', async (e) =>{
             e.preventDefault();
             const email = $('#login-email'), password = $('#login-password');
             let valid = true;
-            const check = (input, message) => {
+            const check = (input, message) =>{
                 $('#' + input.id + '-e').textContent = message;
                 input.classList.toggle('bad', !!message);
-                if (message) valid = false;
+                if(message) valid = false; 
             };
-            check(email, /^\S+@\S+\.\S+$/.test(email.value) ? '' : 'Enter a valid email address.');
-            check(password, password.value.length >= 6 ? '' : 'Password must be at least 6 characters.');
-            if (!valid) return;
-            try { 
-                sessionStorage.setItem(SESSION_KEY, '1'); 
-            } 
-            catch (err) { /* storage blocked */ }
-            loginForm.reset();
-            closeModal($('#login-modal'));
-            toast('Demo login – no real account is checked');
-            setTimeout(() => { location.href = url('html/profile.html'); }, 700);
+            check(email, /^\S+@\S+\.\S+$/.test(email.value) ?  '' : 'Enter a valid email address');
+            check(password, password.value.length >= 8 ?  '' : 'Password must be atleast 8 characters');
+            if(!valid) return;
+
+            const submitBtn = $('button[type="submit"]', loginForm);
+            if(submitBtn) submitBtn.disabled = true;
+
+            try{
+                const res = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type' : 'application/json' },
+                    credentials: 'include',
+                    body: JSON.stringify({
+
+                        email: email.value.trim(),
+                        password: password.value
+                    })
+                });
+
+                const data = await res.json();
+
+                if(!res.ok){
+                    check(password, data.error || 'Invalid email or password');
+                    if(submitBtn) submitBtn.disabled = false;
+                    return;
+                }
+                currentUser = data.user || data;
+                if(submitBtn) submitBtn.disabled = false;
+                loginForm.reset();
+                closeModal($('#login-modal'));
+                toast('Signed in successfully');
+                updateAuthUI();
+            }
+            catch(err){
+                if(submitBtn) submitBtn.disabled = false;
+                toast('Network error. Pleae try again')
+            }
         });
-        if (location.hash === '#login') openModal('login-modal'); // used by "Already Registered?" links
+        const params = new URLSearchParams(location.search);
+        if (params.get('openLogin') === '1' || location.hash === '#login') {
+            const emailParam = params.get('email');
+            if (emailParam && $('#login-email')) $('#login-email').value = emailParam;
+            openModal('login-modal');
+            if (params.has('openLogin')) history.replaceState({}, '', location.pathname);
+        }
     }
 
-    /* Continue with Google (the logic lives in scripts/google-auth.js, loaded the first time it is needed) */
-    const googleBtn = $('[data-google]');
-    if (googleBtn) googleBtn.addEventListener('click', () => {
-        const run = () => window.BenIbeGoogle.signIn().then(user => {
-            closeModal($('#login-modal'));
-            toast(user.demo ? 'Demo Google sign-in – add a client ID in scripts/google-auth.js' : 'Signed in as ' + user.email);
-            setTimeout(() => { location.href = url('html/profile.html'); }, 900);
-        }).catch(err => toast(err.message === 'cancelled' ? 'Google sign-in was cancelled.' : 'Google sign-in failed. Please try again.'));
-        if (window.BenIbeGoogle) { run(); return; }
-        const s = document.createElement('script');
-        s.src = url('scripts/google-auth.js');
-        s.onload = run;
-        s.onerror = () => toast('Could not load Google sign-in.');
-        document.head.appendChild(s);
-    });
-
-    /* ========== Public API ========== */
-
-    window.BenIbeShell = { ROOT, url, SHOP, toast, openModal, closeModal, setCartCount, isLoggedIn };
+    window.BenIbeShell = {
+        SHOP,
+        url,
+        toast,
+        openModal,
+        closeModal,
+        setCartCount,
+        isLoggedIn,
+        getUser,
+        get user() { return currentUser; },
+        checkSession
+    };
 })();
