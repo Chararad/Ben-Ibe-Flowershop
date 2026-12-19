@@ -1,3 +1,23 @@
 Resend -> Brevo
 Suggestion: FROM My Account Logout when signed in, My Account when not signed in TO Sign In when not signed in, Hi, [Name] Logout when signed in WHERE part = navbar
 when logged in: is it index.html or profile.html
+
+-- Remove table-wide access so column grants can act as an allowlist.
+REVOKE SELECT, INSERT, UPDATE ON TABLE public.users FROM authenticated;
+
+-- Clear any previous column-level grants on the sensitive fields.
+REVOKE SELECT (password_hash) ON TABLE public.users FROM authenticated;
+REVOKE INSERT (role_id, password_hash) ON TABLE public.users FROM authenticated;
+REVOKE UPDATE (role_id, password_hash) ON TABLE public.users FROM authenticated;
+
+-- Allow reading only fields the client actually needs.
+GRANT SELECT (user_id, first_name, last_name, email, phone_number, profile_photo_path)
+ON TABLE public.users TO authenticated;
+
+-- Allow client-created profile rows without letting clients set role_id or password_hash.
+GRANT INSERT (auth_id, first_name, last_name, email, phone_number, google_id, profile_photo_path)
+ON TABLE public.users TO authenticated;
+
+-- Allow profile edits, but not role_id or password_hash.
+GRANT UPDATE (first_name, last_name, email, phone_number, profile_photo_path)
+ON TABLE public.users TO authenticated;

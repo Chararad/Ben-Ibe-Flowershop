@@ -1,14 +1,14 @@
 
-const supabase = require('../config/supabase');
+const { supabaseAuth, supabaseAdmin } = require('../config/supabase');
 
 async function requireAuth(req, res, next){
     const token = req.cookies?.sb_access_token;
     if(!token) return res.status(401).json({ error: 'Not Authenticated'});
 
-    const { data: { user }, error } = await supabase.auth.getUser(token);
+    const { data: { user }, error } = await supabaseAdmin.auth.getUser(token);
     if(error || !user) return res.status(401).json({ error: 'Invalid or expired session'})
 
-    const {data: profile, error: profileErr } = await supabase
+    const {data: profile, error: profileErr } = await supabaseAdmin
     .from('users')
     .select('*')
     .eq('auth_id', user.id)

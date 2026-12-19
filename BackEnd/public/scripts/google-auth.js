@@ -2,6 +2,9 @@ function notify(message, type = 'info'){
     if(typeof showToast === 'function'){
         showToast(message, type);
     }
+    else if(typeof window.BenIbeShell?.toast === 'function'){
+        window.BenIbeShell.toast(message);
+    }
     else{
         console.log(`[${type}] ${message}`);
     }
@@ -23,10 +26,16 @@ async function handleGoogleCredentialResponse(response){
             notify(data.error || 'Google sign-in failed.', 'error');
             return ;
         }
-        showToast('Signed in with google!', 'success')
-        setTimeout(() => {
-            location.href = '/index.html';
-        }, 600);
+        notify('Signed in with google!', 'success')
+        const modal = document.getElementById('login-modal');
+        if (modal && !modal.hidden && window.BenIbeShell) {
+            await window.BenIbeShell.checkSession();
+            window.BenIbeShell.closeModal(modal);
+        } else {
+            setTimeout(() => {
+                location.href = '/index.html';
+            }, 600);
+        }
     }
     catch(err){
         console.error('Google auth error: ', err);

@@ -1,6 +1,7 @@
 const express = require('express');
 const router = express.Router();
-const supabase = require('../config/supabase');
+const { authIpLimiter, authEmailLimiter } = require('../middleware/rateLimiter');
+const { supabaseAuth, supabaseAdmin } = require('../config/supabase');
 const requireAuth = require('../middleware/requireAuth');
 const { OAuth2Client } = require('google-auth-library');
 const googleClient = new OAuth2Client(process.env.GoogleClientID);
@@ -11,14 +12,16 @@ router.get('/google-config', (req, res) =>{
     });
 });
 
-router.post('/google', async(req, res) =>{
+router.post('/google', authIpLimiter, async(req, res) =>{
     try{
+
+        
         const idToken = req.body.credential || req.body.credentials;
         if(!idToken){
             return res.status(400).json({ error: 'Missing Google credentials'});
         }
 
-        const { data, error } = await supabase.auth.signInWithIdToken({
+        const { data, error } = await supabaseAuth.auth.signInWithIdToken({
             provider: 'google',
             token: idToken
         });
@@ -29,15 +32,19 @@ router.post('/google', async(req, res) =>{
             });
         }
 
-        await supabase
+        const googleIdentity = data.user.identities?.find(i => i.provider === 'google');
+        const googleId = googleIdentity?.id || data.user.user_metadata?.sub || null;
+
+        await supabaseAdmin
         .from('users')
         .update({
+                google_id: googleId,
                 last_login_at: new Date().toISOString(),
                 account_status: 'Active'
         })
         .eq('auth_id', data.user.id);
 
-        await supabase
+        await supabaseAdmin
         .from('users')
         .update({
             email_verified_at: new Date().toISOString()
@@ -74,7 +81,7 @@ router.post('/google', async(req, res) =>{
     }
 });
 
-router.post('/register', async (req, res) =>{
+router.post('/register', authIpLimiter, async (req, res) =>{
     try{
         const { firstName, lastName, email, password} = req.body;
 
@@ -82,7 +89,7 @@ router.post('/register', async (req, res) =>{
             return res.status(400).json({ error : 'All fields are required.'});
         }
 
-        const {data, error} = await supabase.auth.signUp({
+        const {data, error} = await supabaseAuth.auth.signUp({
             email,
             password,
             options : {
@@ -105,13 +112,13 @@ router.post('/register', async (req, res) =>{
     }
 });
 
-router.post('/verify-otp', async (req, res) =>{
+router.post('/verify-otp', authIpLimiter, authEmailLimiter, async (req, res) =>{
     const { email, token } = req.body;
 
     if(!email || !token)
         return res.status(400).json({ error: 'Email and OTP are required.'});
 
-    const {data, error} = await supabase.auth.verifyOtp({
+    const {data, error} = await supabaseAuth.auth.verifyOtp({
         email,
         token,
         type: 'signup'
@@ -120,7 +127,7 @@ router.post('/verify-otp', async (req, res) =>{
     if(error)
         return res.status(400).json({ error: error.message });
 
-    await supabase
+    await supabaseAdmin
         .from('users')
         .update({
             email_verified_at: new Date().toISOString(),
@@ -147,12 +154,12 @@ router.post('/verify-otp', async (req, res) =>{
     res.status(200).json({ message: 'Email verified! You are now logged in.', user: data.user})
 })
 
-router.post('/resend-otp', async (req, res) =>{
+router.post('/resend-otp', authIpLimiter, authEmailLimiter, async (req, res) =>{
     const { email } = req.body;
     if(!email) 
         return res.status(400).json({ error: 'Email is required.'});
 
-    const { error } = await supabase.auth.resend({
+    const { error } = await supabaseAuth.auth.resend({
         type: 'signup',
         email
     });
@@ -162,39 +169,67 @@ router.post('/resend-otp', async (req, res) =>{
     res.status(200).json({ message: 'Verfication code resent.'})
 })
 
-router.post('/login', async(req, res) =>{
+router.post('/login', authIpLimiter, authEmailLimiter, async(req, res) =>{
     const { email, password } = req.body;
 
     if(!email || !password)
-        return res.status(400).json({ error: 'Email and Password are emepty.'});
+        return res.status(400).json({ error: 'Email and Password are empty.'});
 
-    const { data, error } = await supabase.auth.signInWithPassword({
+    const normalizedEmail = email.toLowerCase().trim();
+
+    const { data: existingUser } = await supabaseAdmin
+            .from('users')
+            .select('locked_until, account_status')
+            .eq('email', normalizedEmail)
+            .maybeSingle();
+
+        if (existingUser?.locked_until && new Date(existingUser.locked_until) > new Date()) {
+            return res.status(429).json({
+                error: 'Account temporarily locked due to too many failed attempts. Try again in 15 minutes.'
+            });
+        }
+
+        if (existingUser?.account_status?.toLowerCase() === 'suspended') {
+            return res.status(403).json({
+                error: 'Your account has been suspended. Please contact support.'
+            });
+        }
+
+    const { data, error } = await supabaseAuth.auth.signInWithPassword({
         email, password
     });
 
-    const authUser = data.user;
-    
-    if(!authUser) throw new Error('Sign-in returned no user');
+    if(error || !data?.user) {
+            const { data: lockResult } = await supabaseAdmin.rpc('record_failed_login', {
+                target_email: normalizedEmail
+            });
 
+            if (lockResult?.[0]?.is_locked) {
+                return res.status(429).json({
+                    error: 'Too many failed login attempts. Account locked for 15 minutes.'
+                });
+            }
+
+            return res.status(401).json({ error: 'Invalid email or password.' });
+    }
 
     if(error)
         return res.status(401).json({ error: error.message});
     
-    const { data: updatedUser, error: updateError } = await supabase.from('users')
-    .upsert({
+    const { data: updatedUser, error: updateError } = await supabaseAdmin
+    .from('users')
+    .update({
         last_login_at: new Date().toISOString(),
         account_status: 'Active'
-    }, { onConflict: 'auth_id' }
+    }
     )
+    .eq('auth_id', data.user.id)
     .select('user_id, last_login_at')
     .maybeSingle();
 
-    if(updateError) {
-        console.error('User update failed:', updateError)
-    } 
-    else
-        if(!updatedUser) {
-            console.error('No users row found with this auth_id:', data.user.id)}
+    if (updateError) {
+            console.error('User update failed:', updateError);
+    }
 
     res.cookie('sb_access_token', data.session.access_token, {
         httpOnly : true,

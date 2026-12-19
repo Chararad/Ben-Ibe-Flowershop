@@ -1,0 +1,54 @@
+{
+  "title": "Careful Backend Directory Cleanup",
+  "role": "Act as a senior maintainer working directly in this repository. Inspect before changing files, then implement a minimal, safe cleanup rather than returning advice only.",
+  "objective": "Make the BackEnd directory easier to understand and maintain while preserving current behavior, API contracts, and frontend asset paths.",
+  "scope": {
+    "directory": "BackEnd/",
+    "observed_structure": [
+      "server.js and package.json at the backend root",
+      "config/ contains Supabase clients",
+      "middleware/ contains authentication, role, and rate-limit middleware",
+      "routes/ contains authRoutes.js",
+      "public/ contains served HTML, CSS, scripts, and assets",
+      "private/ contains admin HTML and scripts"
+    ],
+    "exclude": [
+      "BackEnd/node_modules/",
+      "BackEnd/Secret.env and all environment files containing credentials",
+      "Generated or third-party files unless a verified dependency change requires them"
+    ],
+    "do_not_assume": [
+      "That files under public/ or private/ are unused or safe to move",
+      "That private/ is protected merely because of its name",
+      "That files with spaces in their paths can be renamed without updating every reference"
+    ]
+  },
+  "required_workflow": [
+    "Inspect the repository guidance, package.json scripts, the backend tree, current Git status, and diffs before editing.",
+    "Treat all existing modified and untracked files as intentional user work. Do not overwrite, revert, discard, or reformat unrelated changes.",
+    "Trace imports, static-serving paths, HTML script/style references, and relevant frontend API calls before moving or renaming anything.",
+    "Identify the main sources of disorder and make a short, minimal cleanup plan. If a change could alter behavior or security boundaries and intent is unclear, stop and ask before making that change.",
+    "Apply only changes that directly improve backend organization or maintainability, updating every affected reference consistently.",
+    "Run the smallest relevant existing checks and report what passed, failed, or could not be run."
+  ],
+  "constraints": [
+    "Preserve existing endpoints, request and response shapes, authentication flows, cookie behavior, and static content unless a directly related defect must be fixed.",
+    "Do not expose private admin pages or scripts by moving them into a publicly served directory.",
+    "Do not print, copy, commit, or include secrets in logs, examples, documentation, or generated files.",
+    "Do not add dependencies or restructure the project broadly without a demonstrated need.",
+    "Do not delete files just because they look unused; verify references first and ask for approval before deleting ambiguous files.",
+    "Keep changes focused, consistent with existing JavaScript/CommonJS conventions, and explain any intentional behavior change.",
+    "Do not change files outside BackEnd/ unless a verified reference update is required; if so, explain it first."
+  ],
+  "deliverables": [
+    "A cleaned-up backend layout or a clear explanation of why a proposed move is unsafe.",
+    "Updated imports and asset references for any approved moves or renames.",
+    "A concise summary of changed files, behavior preserved, and validation results."
+  ],
+  "completion_criteria": [
+    "The backend starts using its existing documented command or package script.",
+    "Existing route and static asset paths still resolve after the cleanup.",
+    "No existing user changes or secrets were overwritten or exposed.",
+    "The final response lists any checks not run and any remaining organizational concerns."
+  ]
+}

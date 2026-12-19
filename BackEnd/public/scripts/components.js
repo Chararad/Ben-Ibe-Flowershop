@@ -80,19 +80,6 @@
                 { id: 'transactions', label: 'Transaction History', href: '#sec-trans', icon: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>' },
                 { id: 'log', label: 'Log History', href: '#sec-log', icon: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/>' }
             ]
-        },
-        admin: {
-            label: 'Admin navigation',
-            logo: { src: 'assets/sidebar-logo.svg', href: 'html/index.html', alt: 'Ben Ibe Flowers', label: 'Ben Ibe Flowers storefront' },
-            items: [
-                { id: 'dashboard', label: 'Dashboard', href: 'html/admin-dashboard.html', icon: '<path d="M3 11.500 12 4l9 7.500"/><path d="M5.500 10v10h13V10"/><path d="M10 20v-6h4v6"/>' },
-                { id: 'orders', label: 'Orders', href: 'html/admin-orders.html', icon: '<path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>' },
-                { id: 'bookings', label: 'Bookings', href: 'html/admin-bookings.html', icon: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/><path d="m9.500 15 2 2 3.500-3.500"/>' },
-                { id: 'products', label: 'Products', href: 'html/admin-products.html', icon: '<circle cx="12" cy="12" r="2.500"/><path d="M12 3c2 2 2 4.500 0 6.500C10 7.500 10 5 12 3zM12 21c-2-2-2-4.500 0-6.500 2 2 2 4.500 0 6.500zM3 12c2-2 4.500-2 6.500 0-2 2-4.500 2-6.500 0zM21 12c-2 2-4.500 2-6.500 0 2-2 4.500-2 6.500 0z"/>' },
-                { id: 'customers', label: 'Customers', href: 'html/admin-customers.html', icon: '<path d="M4 9h16v10H4z"/><circle cx="12" cy="14" r="2.500"/><path d="M8 9V7a4 4 0 0 1 8 0v2"/>' },
-                { id: 'staff', label: 'Staff', href: 'html/admin-staff.html', icon: '<circle cx="9" cy="9" r="3"/><path d="M3.500 19c0-3 2.500-5 5.500-5s5.500 2 5.500 5"/><circle cx="17" cy="9.500" r="2.200"/><path d="M16 14.200c3 0 4.800 1.800 4.800 4.300"/>' },
-                { id: 'profile', label: 'Profile Settings', href: 'html/admin-profile.html', icon: '<circle cx="12" cy="12" r="3"/><path d="M19.400 13a7.500 7.500 0 0 0 0-2l2-1.500-2-3.400-2.300 1a7.500 7.500 0 0 0-1.700-1L15 3.500h-4l-.4 2.600a7.500 7.500 0 0 0-1.700 1l-2.300-1-2 3.400 2 1.500a7.500 7.500 0 0 0 0 2l-2 1.500 2 3.400 2.300-1a7.500 7.500 0 0 0 1.700 1l.4 2.600h4l.4-2.600a7.500 7.500 0 0 0 1.700-1l2.300 1 2-3.400z"/>' }
-            ]
         }
     };
 
@@ -157,18 +144,14 @@
 
     const AVATAR = '<svg viewBox="0 0 80 80" width="80" height="80" aria-hidden="true"><circle cx="40" cy="40" r="40" fill="#d9dde6"/><circle cx="40" cy="31" r="12" fill="#6b7280"/><path d="M16 68c3-14 13-20 24-20s21 6 24 20a40 40 0 0 1-48 0z" fill="#6b7280"/></svg>';
 
-    function sidebarHTML(variant, active) {
-        const def = SIDEBARS[variant];
+    function sidebarHTML(active) {
+        const def = SIDEBARS.account;
         if (!def) return '';
         const links = def.items.map(i => {
             const on = i.id === active;
-            return `<li><a class="bi-sidebar__link${on ? ' is-active' : ''}" href="${i.href.startsWith('#') ? i.href : url(i.href)}"${on && variant === 'admin' ? ' aria-current="page"' : ''}>${svg(i.icon, variant === 'admin' ? 22 : 16, variant === 'admin' ? 1.5 : 1.6)}${i.label}</a></li>`;
+            return `<li><a class="bi-sidebar__link${on ? ' is-active' : ''}" href="${i.href.startsWith('#') ? i.href : url(i.href)}">${svg(i.icon, 16, 1.6)}${i.label}</a></li>`;
         }).join('');
-        const head = variant === 'admin'
-            ? `<a class="bi-sidebar__logo" href="${url(def.logo.href)}" aria-label="${def.logo.label}"><img src="${url(def.logo.src)}" alt="${def.logo.alt}" width="124" height="124"></a>`
-            : `<div class="bi-sidebar__avatar" role="img" aria-label="Profile picture placeholder">${AVATAR}</div>`;
-        const scrim = variant === 'admin' ? '<div class="bi-scrim" id="scrim" hidden></div>' : '';
-        return `<aside class="bi bi-sidebar bi-sidebar--${variant}"${variant === 'admin' ? ' id="sidebar"' : ''} aria-label="${def.label}">${head}<nav class="bi-sidebar__nav"><ul id="${variant}-nav">${links}</ul></nav></aside>${scrim}`;
+        return `<aside class="bi bi-sidebar bi-sidebar--account" aria-label="${def.label}"><div class="bi-sidebar__avatar" role="img" aria-label="Profile picture placeholder">${AVATAR}</div><nav class="bi-sidebar__nav"><ul id="account-nav">${links}</ul></nav></aside>`;
     }
 
     const loginHTML = () => `
@@ -185,7 +168,7 @@
                     <small class="err" id="login-password-e"></small>
                     <button type="submit" class="bi-btn">Log in</button>
                     <p class="bi-or"><span>or</span></p>
-                    <button type="button" class="bi-google" data-google>${GOOGLE_ICON}Continue with Google</button>
+                    <div id="login-google"></div>
                     <p class="note">New here? <a href="${url('html/register.html')}">Create an account</a> &middot; <a href="${url('html/reset-password.html')}">Forgot password?</a></p>
                 </form>
             </div>
@@ -205,7 +188,7 @@
     const renderers = {
         navbar: el => mount(el, navbarHTML(el.dataset.active || '')),
         footer: el => mount(el, footerHTML()),
-        sidebar: el => mount(el, sidebarHTML(el.dataset.variant, el.dataset.active))
+        sidebar: el => mount(el, sidebarHTML(el.dataset.active))
     };
     $$('[data-bi]').forEach(el => (renderers[el.dataset.bi] || (() => {}))(el));
 
@@ -421,6 +404,11 @@
                 closeModal($('#login-modal'));
                 toast('Signed in successfully');
                 updateAuthUI();
+                const roleId = Number(currentUser?.role_id);
+                if(roleId === 2 || roleId === 3){
+                    location.href = url('html/admin-dashboard.html');
+                    return;
+                }
             }
             catch(err){
                 if(submitBtn) submitBtn.disabled = false;
@@ -434,6 +422,11 @@
             openModal('login-modal');
             if (params.has('openLogin')) history.replaceState({}, '', location.pathname);
         }
+    }
+    if (($('#login-google') || $('#rg-google')) && !document.querySelector('script[src*="google-auth.js"]')) {
+        const gScript = document.createElement('script');
+        gScript.src = url('scripts/google-auth.js');
+        document.body.appendChild(gScript);
     }
 
     window.BenIbeShell = {
