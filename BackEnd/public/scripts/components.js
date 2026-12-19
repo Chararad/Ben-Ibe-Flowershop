@@ -406,7 +406,7 @@
                 updateAuthUI();
                 const roleId = Number(currentUser?.role_id);
                 if(roleId === 2 || roleId === 3){
-                    location.href = url('html/admin-dashboard.html');
+                    location.href = '/admin/admin-dashboard.html';
                     return;
                 }
             }
