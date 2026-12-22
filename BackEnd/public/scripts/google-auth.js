@@ -21,6 +21,7 @@ async function handleGoogleCredentialResponse(response){
         });
 
         const data = await res.json();
+        console.log('GOOGLE LOGIN DATA:', data);
 
         if(!res.ok){
             notify(data.error || 'Google sign-in failed.', 'error');
@@ -28,11 +29,23 @@ async function handleGoogleCredentialResponse(response){
         }
         notify('Signed in with google!', 'success')
         const modal = document.getElementById('login-modal');
+        const user = data.user || data;
+        const roleId = Number(user?.role_id);
+        if (roleId === 2 || roleId === 3) {
+                location.href = '/admin/admin-dashboard.html';
+                return;
+        }
+
         if (modal && !modal.hidden && window.BenIbeShell) {
             await window.BenIbeShell.checkSession();
             window.BenIbeShell.closeModal(modal);
+            
         } else {
             setTimeout(() => {
+                if (roleId === 2 || roleId === 3) {
+                    location.href = '/admin/admin-dashboard.html';
+                    return;
+                }
                 location.href = '/index.html';
             }, 600);
         }

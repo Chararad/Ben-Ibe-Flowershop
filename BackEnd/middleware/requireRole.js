@@ -17,6 +17,9 @@ function requireRole(...allowedRoles){
         const userRoleId = Number(req.user.role_id);
 
         if(!allowedRoles.includes(userRoleId)){
+            if (req.path.endsWith('.html')) {
+                return res.status(403).redirect('/html/403.html');
+            }
             return res.status(403).json({
                 error: 'Access denied. Insufficient permissions'
             });

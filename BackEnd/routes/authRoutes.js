@@ -35,14 +35,16 @@ router.post('/google', authIpLimiter, async(req, res) =>{
         const googleIdentity = data.user.identities?.find(i => i.provider === 'google');
         const googleId = googleIdentity?.id || data.user.user_metadata?.sub || null;
 
-        await supabaseAdmin
+        const { data: dbUser } = await supabaseAdmin
         .from('users')
         .update({
                 google_id: googleId,
                 last_login_at: new Date().toISOString(),
                 account_status: 'Active'
         })
-        .eq('auth_id', data.user.id);
+        .eq('auth_id', data.user.id)
+        .select('role_id')
+        .maybeSingle();
 
         await supabaseAdmin
         .from('users')
@@ -69,7 +71,11 @@ router.post('/google', authIpLimiter, async(req, res) =>{
 
         return res.status(200).json({
             message: 'Signed in with Google',
-            user: data.user
+            user: {
+                ...data.user,
+                role_id: dbUser?.role_id ?? 1
+            } 
+           
         })
 
     }
@@ -224,7 +230,7 @@ router.post('/login', authIpLimiter, authEmailLimiter, async(req, res) =>{
     }
     )
     .eq('auth_id', data.user.id)
-    .select('user_id, last_login_at')
+    .select('user_id, last_login_at, role_id')
     .maybeSingle();
 
     if (updateError) {
@@ -245,7 +251,14 @@ router.post('/login', authIpLimiter, authEmailLimiter, async(req, res) =>{
         maxAge: 7 * 24 * 60 * 60 * 1000
     })
 
-    res.status(200).json({ message: 'Login successful', user: data.user});
+    res.status(200).json({ 
+        message: 'Login successful', 
+        user:{
+            ...data.user, 
+            role_id: updatedUser?.role_id ?? 1
+        } 
+        
+    });
 });
 
 router.get('/me', requireAuth, (req, res) =>{
