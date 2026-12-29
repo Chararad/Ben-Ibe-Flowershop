@@ -262,7 +262,16 @@ router.post('/login', authIpLimiter, authEmailLimiter, async(req, res) =>{
 });
 
 router.get('/me', requireAuth, (req, res) =>{
-    res.json({ user: req.user });
+   res.json({
+        user: {
+            id: req.user.id,
+            first_name: req.user.first_name,
+            last_name: req.user.last_name,
+            email: req.user.email,
+            role_id: req.user.role_id,
+            avatar_url: req.user.avatar_url
+        }
+    });
 });
 
 router.post('/logout', (req, res) => {
