@@ -5,6 +5,8 @@ const authRoutes = require('./routes/authRoutes');
 const express = require('express');
 const adminPageRoutes = require('./routes/adminPagesRoutes');
 const productRoutes = require('./routes/productRoutes');
+const cartRoutes = require('./routes/cartRoutes');
+
 
 const app = express();
 const myPort = process.env.PortNumber || 3000;
@@ -23,6 +25,7 @@ app.use('/admin', (req, res, next) => {
 app.use('/api/auth', authRoutes);
 app.use('/', adminPageRoutes);
 app.use('/api/products', productRoutes);
+app.use('/api/cart', cartRoutes);
 
 app.use(express.static(path.join(__dirname, 'public')));
 

@@ -45,26 +45,26 @@
     // ==========================================
 
     function renderProductCard(p) {
-        const photo = p.photo || '../assets/product.svg';
-        const rating = Number(p.rating || 0);
-        const count = Number(p.count || 0);
+		const photo = p.photo || '../assets/product.svg';
+		const rating = Number(p.rating || 0);
+		const count = Number(p.count || 0);
 
-        return `
-            <article class="card" data-id="${escapeHtml(p.id)}" data-category="${escapeHtml(p.category || '')}">
-                <div class="ph">
-                    <img src="${escapeHtml(photo)}" alt="${escapeHtml(p.name)}" loading="lazy" width="300" height="400">
-                </div>
-                <div class="row">
-                    <span>${escapeHtml(p.name)}</span>
-                    <span class="stars" aria-label="${rating} out of 5">${renderStars(rating)} <small>(${count})</small></span>
-                </div>
-                <div class="row">
-                    <span class="price">${peso(p.price)}</span>
-                    <button class="add" type="button" aria-label="Add ${escapeHtml(p.name)} to cart">+</button>
-                </div>
-            </article>
-        `;
-    }
+		return `
+			<article class="card" data-id="${escapeHtml(p.id)}" data-category="${escapeHtml(p.category || '')}" data-name="${escapeHtml(p.name)}" data-price="${Number(p.price || 0)}" data-photo="${escapeHtml(photo)}">
+				<div class="ph">
+					<img src="${escapeHtml(photo)}" alt="${escapeHtml(p.name)}" loading="lazy" width="300" height="400">
+				</div>
+				<div class="row">
+					<span>${escapeHtml(p.name)}</span>
+					<span class="stars" aria-label="${rating} out of 5">${renderStars(rating)} <small>(${count})</small></span>
+				</div>
+				<div class="row">
+					<span class="price">${peso(p.price)}</span>
+					<button class="add" type="button" aria-label="Add ${escapeHtml(p.name)} to cart">+</button>
+				</div>
+			</article>
+		`;
+	}
 
     async function fetchPublicProducts(category = '') {
         const url = category
@@ -185,6 +185,45 @@
     // ==========================================
     // INIT
     // ==========================================
+
+    // Make every .card clickable on both index.html and products.html
+    // Handle "+" Add to Cart AND card navigation on index.html & products.html
+	document.addEventListener('click', (e) => {
+		const addBtn = e.target.closest('.add');
+		if (addBtn) {
+			e.preventDefault();
+			e.stopPropagation();
+
+			const card = addBtn.closest('.card');
+			console.log('ADD CLICKED:', { card, dataset: card?.dataset, hasCartApi: !!window.cartApi });
+
+			if (!card) return;
+
+			if (!window.cartApi?.addItem) {
+				console.error('cartApi.js is not loaded on this page');
+				return;
+			}
+
+			window.cartApi.addItem({
+				id: card.dataset.id || '',
+				name: card.dataset.name || 'Product',
+				price: Number(card.dataset.price || 0),
+				photo: card.dataset.photo || '../assets/product.svg',
+				qty: 1
+			});
+
+			const msg = `Added ${card.dataset.name || 'item'} to cart`;
+			if (window.showToast) window.showToast(msg, 'success');
+			else shell?.toast?.(msg);
+			return;
+		}
+
+		const card = e.target.closest('.card[data-id]');
+		if (!card) return;
+
+		const id = card.dataset.id;
+		window.location.href = `/html/product.html?id=${encodeURIComponent(id)}`;
+	});
 
     if ($('#product-grid') && !$('#product-grid').dataset.static) {
         renderProductGrid('#product-grid', { limit: 10 });

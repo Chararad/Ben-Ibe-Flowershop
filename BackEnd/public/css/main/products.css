@@ -356,3 +356,24 @@
     display: block;
   }
 }
+
+/* Collapse/expand body */
+.acc-b {
+	display: grid;
+	grid-template-rows: 0fr;
+	transition: grid-template-rows 0.25s ease;
+}
+.acc-b > div {
+	overflow: hidden;
+}
+.acc.open .acc-b {
+	grid-template-rows: 1fr;
+}
+
+/* Flip the arrow icon */
+.acc-h i {
+	transition: transform 0.25s ease;
+}
+.acc:not(.open) .acc-h i {
+	transform: rotate(180deg);
+}

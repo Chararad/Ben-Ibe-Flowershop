@@ -328,6 +328,8 @@
                 user: currentUser
             }
         }));
+        
+        window.cartApi?.getCart?.();
 
         if (!currentUser && document.body.dataset.page === 'profile'){
             location.href = url('index.html#login');
@@ -352,6 +354,7 @@
         catch(err){}
 
         currentUser = null;
+        window.cartApi?.clearLocalCart?.();
         updateAuthUI();
         toast('Logged Out');
         if(document.body.dataset.page === 'profile'){
@@ -399,6 +402,7 @@
                     return;
                 }
                 currentUser = data.user || data;
+                await window.cartApi?.syncCartOnLogin?.();
                 if(submitBtn) submitBtn.disabled = false;
                 loginForm.reset();
                 closeModal($('#login-modal'));
