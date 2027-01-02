@@ -19,6 +19,7 @@ const formatItemId = (num) => `#ITM-${String(num ?? 0).padStart(3, '0')}`;
 
 const LIMIT = 7;
 const SIZES = ['Small', 'Medium', 'Large'];
+const COLORS = ['Red', 'Pink', 'Orange', 'Yellow', 'Green', 'Blue', 'Purple', 'White', 'Black'];
 
 const ICONS = {
     edit: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4L16.5 4.5a2 2 0 0 1 3 3L8 19z"/><path d="m14.5 6.5 3 3"/></svg>`,
@@ -104,7 +105,7 @@ function renderProducts() {
 
     const matched = state.products.filter((p) => {
         const matchesCat = !categoryFilter || p.category === categoryFilter;
-        const searchable = `${formatProductId(p.id)} ${p.id} ${p.name} ${p.type || ''} ${p.category} ${p.size || ''}`.toLowerCase();
+        const searchable = `${formatProductId(p.id)} ${p.id} ${p.name} ${p.type || ''} ${p.color || ''} ${p.category} ${p.size || ''}`.toLowerCase();
         const matchesSearch = !searchQuery || searchable.includes(searchQuery);
         return matchesCat && matchesSearch;
     });
@@ -371,6 +372,7 @@ function openProductModal(product = null) {
         ${catSelectHtml}
         ${inputField('pT', 'Type (main flower, e.g. Pink Rose)', 'maxlength="40"', product?.type)}
         ${selectField('pS', 'Size/Dimension', SIZES, product?.size || 'Medium')}
+        ${selectField('pCol', 'Color', ['', ...COLORS], product?.color || '')}
         ${inputField('pP', 'Price (₱)', 'inputmode="decimal" maxlength="9"', product?.price ?? '')}
         ${inputField('pK', 'Stock', 'inputmode="numeric" maxlength="6"', product?.stock ?? 0)}
         ${fileField('pF', Boolean(product?.photo))}
@@ -400,6 +402,7 @@ function openProductModal(product = null) {
                     formData.append('price', data.price);
                     formData.append('stock_quantity', data.stock);
                     formData.append('availability', data.stock > 0 ? 'Available' : 'Out Of Stock');
+                    formData.append('color', data.color);
 
                     if (data.photoFile) {
                         formData.append('photo', data.photoFile);
@@ -432,7 +435,8 @@ function openProductModal(product = null) {
                         category: data.categoryName,
                         type: data.type,
                         photo: result.product.thumbnail_path,
-                        description: result.product.description
+                        description: result.product.description,
+                        color: result.product.color || null
                     };
 
                     if (isEdit) {
@@ -671,7 +675,8 @@ function getValidatedProductData() {
         price,
         stock,
         description: $('#pD').value.trim(),
-        photoFile: $('#pF').files?.[0] || null
+        photoFile: $('#pF').files?.[0] || null,
+        color: $('#pCol').value.trim(),
     };
 }
 

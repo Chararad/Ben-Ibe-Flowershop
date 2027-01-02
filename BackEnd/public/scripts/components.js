@@ -49,7 +49,7 @@
     ];
 
     const NAV_LINKS = [
-        { id: 'home', label: 'Home', href: 'html/index.html' },
+        { id: 'home', label: 'Home', href: 'index.html' },
         { id: 'about', label: 'About', href: 'html/about.html' },
         { id: 'products', label: 'Products', href: 'html/products.html' },
         { id: 'services', label: 'Services', href: 'html/services.html' }
@@ -95,7 +95,7 @@
         </div>
         <header class="bi bi-header" id="bi-header">
             <div class="bi-container bi-header__in">
-                <a class="bi-brand" href="${url('html/index.html')}" aria-label="${SHOP.name} home">
+                <a class="bi-brand" href="${url('index.html')}" aria-label="${SHOP.name} home">
                     <img src="${url('assets/logo.svg')}" alt="${SHOP.name} logo" width="167" height="48">
                 </a>
                 <button type="button" class="bi-burger" aria-label="Toggle menu" aria-expanded="false" aria-controls="bi-menu"><span></span><span></span><span></span></button>

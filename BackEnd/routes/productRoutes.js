@@ -354,6 +354,97 @@ router.delete('/flowers/:id', requireAuth, requireRole(2, 3), async (req, res) =
 // PRODUCTS ROUTES
 // ==========================================
 
+// GET /api/products/public — Public catalog for customers (no auth required)
+router.get('/public', async (req, res) => {
+    try {
+        const { category } = req.query;
+
+        let query = supabaseAdmin
+            .from('products')
+            .select(`
+                product_id,
+                category_id,
+                name,
+                description,
+                price,
+                stock_quantity,
+                thumbnail_path,
+                color,
+                availability,
+                "rating average",
+                review_count,
+                categories ( name:category_name )
+            `)
+            .eq('is_archived', 0)
+            .eq('availability', 'Available')
+            .order('product_id', { ascending: false });
+
+        const { data, error } = await query;
+
+        if (error) {
+            console.error('Supabase public products error:', error);
+            return res.status(500).json({ message: 'Failed to load products.' });
+        }
+
+        const products = data
+            .filter((p) => !category || p.categories?.name === category)
+            .map((p) => ({
+                id: p.product_id,
+                category_id: p.category_id,
+                name: p.name,
+                description: p.description,
+                price: Number(p.price || 0),
+                stock: p.stock_quantity ?? 0,
+                photo: p.thumbnail_path,
+                color: p.color,
+                rating: Number(p['rating average'] || 0),
+                count: Number(p.review_count || 0),
+                category: p.categories?.name || 'Uncategorized'
+            }));
+
+        res.json({ products });
+    } catch (err) {
+        console.error('Public products error:', err);
+        res.status(500).json({ message: 'Failed to load products.' });
+    }
+});
+
+// GET /api/products/public
+// Public storefront endpoint: no auth required, only non-archived & available products
+router.get('/public', async (req, res) => {
+  try {
+    const { category, q } = req.query;
+
+    let query = supabase
+      .from('products')
+      .select('id, name, description, price, category, color, photo, rating, stock, is_archived, is_available')
+      .eq('is_archived', false)
+      .eq('is_available', true)
+      .order('created_at', { ascending: false });
+
+    if (category && category.trim() && category.toLowerCase() !== 'all') {
+      query = query.ilike('category', category.trim());
+    }
+
+    if (q && q.trim()) {
+      const term = q.trim();
+      query = query.or(`name.ilike.%${term}%,category.ilike.%${term}%,color.ilike.%${term}%,description.ilike.%${term}%`);
+    }
+
+    const { data, error } = await query;
+
+    if (error) {
+      console.error('Supabase error in GET /api/products/public:', error);
+      return res.status(500).json({ error: 'Failed to fetch products' });
+    }
+
+    return res.json({ products: data || [] });
+  } catch (err) {
+    console.error('Server error in GET /api/products/public:', err);
+    return res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
 // GET /api/products — Fetch all non-archived products with their category name
 router.get('/', requireAuth, requireRole(2, 3), async (req, res) => {
     try {
@@ -367,6 +458,7 @@ router.get('/', requireAuth, requireRole(2, 3), async (req, res) => {
                 price,
                 stock_quantity,
                 thumbnail_path,
+                color,
                 availability,
                 categories ( name:category_name )
             `)
@@ -386,6 +478,7 @@ router.get('/', requireAuth, requireRole(2, 3), async (req, res) => {
             price: p.price,
             stock: p.stock_quantity,
             photo: p.thumbnail_path,
+            color: p.color || null,
             availability: p.availability,
             category: p.categories?.name || 'Uncategorized'
         }));
@@ -408,7 +501,8 @@ router.post('/', requireAuth, requireRole(2, 3), upload.single('photo'), async (
             stock_quantity = 0,
             is_featured = 0,
             is_best_seller = 0,
-            availability = 'Unavailable'
+            availability = 'Unavailable',
+            color = null
         } = req.body;
 
         let thumbnail_path = req.body.thumbnail_path || null;
@@ -470,6 +564,7 @@ router.post('/', requireAuth, requireRole(2, 3), upload.single('photo'), async (
                     is_best_seller: Number(is_best_seller) ? 1 : 0,
                     is_archived: 0,
                     thumbnail_path,
+                    color: color ? color.trim() : null,
                     'rating average': 0,
                     review_count: 0,
                     availability
@@ -504,7 +599,8 @@ router.put('/:id', requireAuth, requireRole(2, 3), upload.single('photo'), async
             description = null,
             price = null,
             stock_quantity = 0,
-            availability = 'Unavailable'
+            availability = 'Unavailable',
+            color = null
         } = req.body;
 
         if (!category_id || !name || !name.trim()) {
@@ -531,6 +627,7 @@ router.put('/:id', requireAuth, requireRole(2, 3), upload.single('photo'), async
             description: description || null,
             price: parsedPrice,
             stock_quantity: parsedStock,
+            color: color ? color.trim() : null,
             availability
         };
 
@@ -602,7 +699,5 @@ router.delete('/:id', requireAuth, requireRole(2, 3), async (req, res) => {
         res.status(500).json({ message: 'Failed to delete product.' });
     }
 });
-
-
 
 module.exports = router;

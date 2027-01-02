@@ -26,6 +26,15 @@ app.use('/api/products', productRoutes);
 
 app.use(express.static(path.join(__dirname, 'public')));
 
+app.use('/api', (req, res) => {
+  res.status(404).json({ error: 'API route not found' });
+});
+
+app.use((req, res) => {
+  res.status(404).sendFile(path.join(__dirname, 'public', 'html', '404.html'));
+});
+
+
 app.listen(myPort, () =>{
     console.log(`The server is running at http://localhost:${myPort}`);
 });
